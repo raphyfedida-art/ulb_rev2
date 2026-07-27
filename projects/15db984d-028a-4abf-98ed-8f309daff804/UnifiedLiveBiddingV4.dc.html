@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="text/babel" src="./image-slot.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#05070a}
+@keyframes ulb4Pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes ulb4Fade{from{opacity:0}to{opacity:1}}
+@keyframes ulb4BidFlashA{0%,33%,66%,100%{color:var(--bidc,#fff)}16.5%,49.5%,83%{color:#ffb066}}
+@keyframes ulb4BidFlashB{0%,33%,66%,100%{color:var(--bidc,#fff)}16.5%,49.5%,83%{color:#ffb066}}
+::-webkit-scrollbar{height:8px;width:8px}
+::-webkit-scrollbar-thumb{background:#3a434d;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+button:disabled{opacity:.4 !important;cursor:not-allowed !important}
+image-slot::part(frame){background:rgba(255,255,255,.08) !important}
+image-slot::part(ring){border-color:rgba(255,255,255,.4) !important}
+image-slot::part(empty){color:rgba(255,255,255,.88) !important}
+</style>
+</helmet>
+
+<div style="height:100vh;overflow:hidden;display:flex;flex-direction:column;font-family:'Inter',system-ui,sans-serif;color:#11181f;background:#05070a">
+
+  <div style="background:#11181f;color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;height:50px;flex:none;z-index:5">
+    <div style="display:flex;align-items:baseline;gap:10px">
+      <span style="font-weight:800;letter-spacing:.06em;font-size:16px">RITCHIE BROS.</span>
+      <span style="width:1px;height:16px;background:#3a434d"></span>
+      <span style="font-size:13px;color:#aeb6bf;letter-spacing:.01em">Unified Live Bidding</span>
+      <div style="display:flex;gap:3px;margin-left:2px">
+        <a href="UnifiedLiveBidding.dc.html" style="text-decoration:none;font:600 11px 'Inter',sans-serif;color:#cdd4da;border:1px solid #3a434d;border-radius:5px;padding:3px 9px;letter-spacing:.02em" style-hover="background:#2a333c">v1</a>
+        <a href="UnifiedLiveBiddingV2.dc.html" style="text-decoration:none;font:600 11px 'Inter',sans-serif;color:#cdd4da;border:1px solid #3a434d;border-radius:5px;padding:3px 9px;letter-spacing:.02em" style-hover="background:#2a333c">v2</a>
+        <a href="UnifiedLiveBiddingV3.dc.html" style="text-decoration:none;font:600 11px 'Inter',sans-serif;color:#cdd4da;border:1px solid #3a434d;border-radius:5px;padding:3px 9px;letter-spacing:.02em" style-hover="background:#2a333c">v3</a>
+        <span style="font:700 11px 'Inter',sans-serif;color:#11181f;background:#cdd4da;border:1px solid #cdd4da;border-radius:5px;padding:3px 9px;letter-spacing:.02em">v4</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;background:#cf3b2e;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.08em">
+      <span style="width:7px;height:7px;border-radius:50%;background:#fff;animation:ulb4Pulse 1.4s infinite"></span>LIVE
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#c4ccd3">
+      <span>{{ locLabel }}</span>
+      <span style="color:#8b949d">{{ lotProgressLabel }}</span>
+      <span style="color:#8b949d">{{ soldTodayLabel }}</span>
+      <span style="width:30px;height:30px;border-radius:50%;background:#2a333c;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;font-size:12px;color:#cdd4da">RB</span>
+    </div>
+  </div>
+
+  <div ref="{{ stageRef }}" style="flex:1;min-height:0;position:relative;background:#05070a;overflow:hidden">
+    <div style="position:absolute;inset:0">
+      <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="v4-main-feed" shape="rect" placeholder="Drop live camera feed or item photo" hint-size="100%,100%" style="width:100%;height:100%"></x-import>
+    </div>
+    <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.32) 26%, rgba(0,0,0,0) 46%), linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 16%)"></div>
+
+    <div ref="{{ auctioneerBoxRef }}" style="position:absolute;{{ auctioneerPos }};display:flex;flex-direction:column;width:172px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45)">
+      <div style="height:224px;position:relative;background:#0c1116">
+        <video ref="{{ auctioneerVideoRef }}" autoPlay loop muted playsInline style="width:100%;height:100%;object-fit:cover;display:block"></video>
+        <button onClick="{{ onToggleMute }}" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(17,24,31,.72);backdrop-filter:blur(4px);color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:rgba(17,24,31,.9)">{{ muteIcon }}</button>
+        <sc-if value="{{ auctioneerFallback }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;background:rgba(255,255,255,.08);border:1.5px dashed rgba(255,255,255,.4)">
+            <span style="font:600 11.5px 'Inter',sans-serif;color:rgba(255,255,255,.85)">Drop auctioneer video loop</span>
+            <span style="font:500 10px 'Inter',sans-serif;color:rgba(255,255,255,.5)">MP4, muted, looping</span>
+          </div>
+        </sc-if>
+      </div>
+      <div onPointerDown="{{ onAuctDragDown }}" onPointerMove="{{ onDragMove }}" onPointerUp="{{ onDragUp }}" style="background:rgba(17,24,31,.88);backdrop-filter:blur(6px);padding:6px 10px;display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none" title="Drag to move">
+        <span style="width:6px;height:6px;border-radius:50%;background:#cf3b2e;animation:ulb4Pulse 1.2s infinite"></span>
+        <span style="font:700 9.5px 'Inter',sans-serif;letter-spacing:.06em;color:#fff">AUCTIONEER</span>
+        <span style="margin-left:auto;font:500 9px 'Inter',sans-serif;color:#8b949d">Orlando, FL</span>
+      </div>
+    </div>
+
+    <sc-if value="{{ cur.flashOn }}" hint-placeholder-val="">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;{{ cur.flashStyle }};animation:ulb4Fade .2s ease">
+        <div style="text-align:center">
+          <div style="color:#fff;font:800 44px 'Inter',sans-serif;letter-spacing:.08em">{{ cur.flashText }}</div>
+          <sc-if value="{{ cur.flashSoldOn }}" hint-placeholder-val="">
+            <div style="color:rgba(255,255,255,.85);font:600 18px 'IBM Plex Mono',monospace;margin-top:8px">{{ cur.bidLabel }}</div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <div ref="{{ bidCardBoxRef }}" style="position:absolute;{{ bidCardPos }};width:min(306px,28vw);max-height:calc(100% - 40px);overflow-y:auto;background:rgba(17,24,31,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px;color:#fff">
+      <div onPointerDown="{{ onBidDragDown }}" onPointerMove="{{ onDragMove }}" onPointerUp="{{ onDragUp }}" style="position:absolute;top:8px;right:8px;width:26px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;color:rgba(255,255,255,.4);font-size:12px;letter-spacing:1px" title="Drag to move">⠿⠿</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;padding-right:20px">
+        <span style="background:#fff;color:#11181f;font:700 11px 'IBM Plex Mono',monospace;padding:3px 8px;border-radius:5px">{{ cur.lotNo }}</span>
+        <span style="display:flex;align-items:center;gap:5px;font:700 10px 'Inter',sans-serif;letter-spacing:.07em;color:rgba(255,255,255,.75)"><span style="width:6px;height:6px;border-radius:50%;background:#cf3b2e;animation:ulb4Pulse 1.2s infinite"></span>ON THE BLOCK</span>
+        <sc-if value="{{ cur.showBadge }}" hint-placeholder-val=""><span style="font:700 9.5px 'Inter',sans-serif;letter-spacing:.06em;padding:3px 8px;border-radius:5px;{{ cur.badgeStyle }}">{{ cur.badgeText }}</span></sc-if>
+      </div>
+      <div style="font:700 21px 'Inter',sans-serif;line-height:1.2">{{ cur.title }}</div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,.62);margin-top:3px">{{ cur.sub }} · {{ locLabel }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px">
+        <span style="font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.02em;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap">{{ cur.meterLabel }}</span>
+        <span style="font:600 9.5px 'Inter',sans-serif;letter-spacing:.02em;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap">{{ cur.cond }}</span>
+        <sc-for list="{{ cur.tags }}" as="t" hint-placeholder-count="2">
+          <span style="font:600 9.5px 'Inter',sans-serif;letter-spacing:.02em;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap">{{ t }}</span>
+        </sc-for>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,.14);margin:14px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
+        <div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.55);letter-spacing:.04em">CURRENT BID</div>
+          <div style="font:700 30px 'IBM Plex Mono',monospace;--bidc:#fff;{{ cur.bidAnim }}">{{ cur.bidLabel }}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.55);margin-top:1px">{{ cur.bidsLabel }}</div>
+        </div>
+        <sc-if value="{{ cur.hasMax }}" hint-placeholder-val="">
+          <div style="text-align:right"><div style="font-size:10.5px;color:rgba(255,255,255,.45);letter-spacing:.04em">MAX BID</div><div style="font:700 20px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.55)">{{ cur.maxBidLabel }}</div></div>
+        </sc-if>
+      </div>
+      <button onClick="{{ cur.onBid }}" disabled="{{ bidOff }}" style="margin-top:14px;width:100%;background:#F96C00;color:#fff;border:none;padding:13px;border-radius:9px;font:700 16px 'Inter',sans-serif;cursor:pointer" style-hover="background:#cc5800">{{ cur.nextLabel }}</button>
+      <div style="font:600 10.5px 'Inter',sans-serif;color:rgba(255,255,255,.55);letter-spacing:.05em;text-transform:uppercase;margin-top:14px;margin-bottom:7px">Set a max bid</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;min-width:0;display:flex;align-items:center;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:0 12px;background:rgba(255,255,255,.06)">
+          <span style="font:600 14px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.5)">$</span>
+          <input type="text" inputMode="numeric" value="{{ maxBidValue }}" onChange="{{ onMaxBidChange }}" placeholder="Enter max bid" style="flex:1;min-width:0;border:none;outline:none;padding:11px 6px;font:600 14px 'IBM Plex Mono',monospace;color:#fff;background:transparent" />
+        </div>
+        <button onClick="{{ onSubmitMaxBid }}" disabled="{{ maxBidDisabled }}" style="flex:none;border:none;padding:11px 20px;border-radius:8px;font:700 14px 'Inter',sans-serif;{{ maxBidBtnStyle }}">Bid</button>
+      </div>
+      <sc-if value="{{ cur.hasNote }}" hint-placeholder-val="">
+        <div style="display:flex;gap:8px;align-items:flex-start;background:rgba(249,108,0,.14);border:1px solid rgba(249,108,0,.4);border-radius:8px;padding:8px 10px;margin-top:12px">
+          <span style="flex:none;width:14px;height:14px;border-radius:50%;background:#F96C00;color:#fff;font:700 9px 'Inter',sans-serif;display:flex;align-items:center;justify-content:center;margin-top:1px">!</span>
+          <span style="font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.85)">{{ cur.note }}</span>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="position:relative;flex:none;height:172px;background:#11181f;border-top:1px solid #23292f">
+    <div style="position:absolute;inset:0;padding:12px 16px;display:flex;gap:10px;overflow-x:auto" ref="{{ filmRef }}">
+      <sc-for list="{{ filmRow }}" as="f" hint-placeholder-count="8">
+        <div ref="{{ f.ref }}" style="flex:none;width:{{ f.width }};height:100%;display:flex;flex-direction:column;border-radius:9px;overflow:hidden;{{ f.cardStyle }}">
+          <div style="position:relative;flex:1;min-height:0;{{ f.imgStyle }}">
+            <div style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,.55);color:#fff;font:600 9.5px 'IBM Plex Mono',monospace;padding:2px 6px;border-radius:4px">{{ f.lotNo }}</div>
+            <sc-if value="{{ f.showPos }}" hint-placeholder-val="">
+              <div style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:#cdd4da;font:700 9.5px 'IBM Plex Mono',monospace;padding:2px 6px;border-radius:4px">{{ f.posLabel }}</div>
+            </sc-if>
+            <sc-if value="{{ f.isSold }}" hint-placeholder-val="">
+              <div style="position:absolute;inset:0;background:rgba(31,138,76,.16)"></div>
+              <div style="position:absolute;top:6px;right:6px;background:#1f8a4c;color:#fff;font:800 9px 'Inter',sans-serif;letter-spacing:.06em;padding:2px 6px;border-radius:4px">SOLD</div>
+            </sc-if>
+          </div>
+          <div style="background:#182028;padding:7px 9px">
+            <div style="font:600 11.5px 'Inter',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.title }}</div>
+            <div style="margin-top:3px">
+              <span style="font:700 12.5px 'IBM Plex Mono',monospace;color:{{ f.priceColor }}">{{ f.priceLabel }}</span>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div ref="{{ frameRef }}" style="position:absolute;top:12px;bottom:12px;left:50%;width:190px;transform:translateX(-50%);border:2px solid #F96C00;border-radius:9px;box-shadow:0 0 0 1px rgba(249,108,0,.35);pointer-events:none">
+      <div style="position:absolute;top:6px;right:6px;background:#F96C00;color:#fff;font:800 9px 'Inter',sans-serif;letter-spacing:.06em;padding:2px 7px;border-radius:4px">NOW</div>
+    </div>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;},&quot;simSpeed&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0.25,&quot;max&quot;:4,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;},&quot;botActivity&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:0.5,&quot;min&quot;:0,&quot;max&quot;:1,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;},&quot;auctioneerCorner&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;top-right&quot;,&quot;bottom-right&quot;],&quot;default&quot;:&quot;bottom-right&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+
+class Component extends DCLogic {
+  state = { queue: [], idx: 0, biddingOn:true, maxBid:'', soldToday:0, t:0, auctioneerOk:false, soldHistory:[], auctioneerMuted:true, auctPos:null, bidPos:null };
+
+  CATALOG = [
+    {mk:'Caterpillar',md:'320',ty:'Hydraulic Excavator',cat:'Excavators',u:'hr',lo:55000,hi:185000,h:40,img:'uploads/daf974c7-7582-4c75-9896-3e372c4de594-medrb.jpg'},
+    {mk:'Komatsu',md:'PC210LC-11',ty:'Hydraulic Excavator',cat:'Excavators',u:'hr',lo:48000,hi:165000,h:48,img:'uploads/aa69a252-4918-47d0-99c4-a2af57aac11a-medrb.jpg'},
+    {mk:'Hitachi',md:'ZX350LC-6',ty:'Hydraulic Excavator',cat:'Excavators',u:'hr',lo:60000,hi:175000,h:32,img:'uploads/da67dcea-76d9-4b4d-a536-9b3233f51f94-medrb.jpg'},
+    {mk:'John Deere',md:'850K',ty:'Crawler Dozer',cat:'Dozers',u:'hr',lo:90000,hi:240000,h:95,img:'uploads/833d8b00-88e7-43e7-827d-5f61831a0cad-medrb.jpg'},
+    {mk:'Caterpillar',md:'D6T',ty:'Crawler Dozer',cat:'Dozers',u:'hr',lo:110000,hi:265000,h:90,img:'uploads/64ba3f5b-1be9-427e-8968-d94da80cdb4a-medrb.jpg'},
+    {mk:'Volvo',md:'L120H',ty:'Wheel Loader',cat:'Loaders',u:'hr',lo:70000,hi:195000,h:210,img:'uploads/f6365875-91ab-406e-bebd-b67d86954c98-medrb.jpg'},
+    {mk:'Caterpillar',md:'950M',ty:'Wheel Loader',cat:'Loaders',u:'hr',lo:85000,hi:210000,h:40,img:'uploads/d249037c-2f98-4c76-9018-1aaed37413dd-medrb.jpg'},
+    {mk:'Komatsu',md:'WA320-8',ty:'Wheel Loader',cat:'Loaders',u:'hr',lo:72000,hi:185000,h:48,img:'uploads/bb39d567-f178-48a0-9df3-3bfcbf7566a9-medrb.jpg'},
+    {mk:'Case',md:'580 Super N',ty:'Backhoe Loader',cat:'Backhoes',u:'hr',lo:32000,hi:92000,h:25,img:'uploads/5d62b89d-c0ae-426a-b60b-693e2b0c2b52-medrb.jpg'},
+    {mk:'Bobcat',md:'S650',ty:'Skid Steer Loader',cat:'Skid Steers',u:'hr',lo:18000,hi:52000,h:55,img:'uploads/5a13539f-9b21-48a3-8f0c-f70029a47bca-medrb.jpg'},
+    {mk:'Caterpillar',md:'259D3',ty:'Compact Track Loader',cat:'Skid Steers',u:'hr',lo:30000,hi:68000,h:40,img:'uploads/cb6196dc-873e-4061-bbd1-06b0b08dee0b-medrb.jpg'},
+    {mk:'Genie',md:'S-65 XC',ty:'Telescopic Boom Lift',cat:'Aerial',u:'hr',lo:28000,hi:78000,h:60,img:'uploads/70e2e5db-2197-4aa2-879e-86633215bca1-medrb.jpg'},
+    {mk:'JLG',md:'1255',ty:'Telehandler',cat:'Telehandlers',u:'hr',lo:45000,hi:120000,h:50,img:'uploads/ccaf4ae2-fab3-425d-a356-ac16aa821217-medrb.jpg'},
+    {mk:'Peterbilt',md:'567',ty:'Tri-Axle Dump Truck',cat:'Trucks',u:'mi',lo:48000,hi:135000,h:215,img:'uploads/874e07a3-7207-4722-9b63-26bf5ce7eecf-medrb.jpg'},
+    {mk:'Kenworth',md:'T880',ty:'Tri-Axle Dump Truck',cat:'Trucks',u:'mi',lo:42000,hi:118000,h:220,img:'uploads/574d9be1-0bc7-4cd6-8881-36761d24ed69-medrb.jpg'},
+    {mk:'Volvo',md:'A40G',ty:'Articulated Dump Truck',cat:'Artic. Trucks',u:'hr',lo:90000,hi:285000,h:45,img:'uploads/57d48aa6-345a-4a7e-b619-15852714593a-medrb.jpg'},
+    {mk:'Komatsu',md:'HM400-5',ty:'Articulated Dump Truck',cat:'Artic. Trucks',u:'hr',lo:85000,hi:265000,h:48,img:'uploads/ff2dcf0b-26bb-4235-91cc-7775698f532d-medrb.jpg'},
+    {mk:'John Deere',md:'8R 340',ty:'Row-Crop Tractor',cat:'Tractors',u:'hr',lo:180000,hi:385000,h:120,img:'uploads/5a403f7b-9b7d-41bf-bdea-48abff204de3-medrb.jpg'},
+    {mk:'Case IH',md:'Steiger 420',ty:'4WD Articulated Tractor',cat:'Tractors',u:'hr',lo:150000,hi:340000,h:8,img:'uploads/b08cb285-2bbc-43e5-9790-06ba49f3d700-medrb.jpg'},
+    {mk:'CLAAS',md:'Jaguar 980',ty:'Forage Harvester',cat:'Harvesters',u:'hr',lo:210000,hi:445000,h:75,img:'uploads/2140432a-19e4-44e7-b48b-dc9e6060b244-medrb.jpg'},
+    {mk:'John Deere',md:'S780',ty:'Combine Harvester',cat:'Harvesters',u:'hr',lo:230000,hi:470000,h:120,img:'uploads/dc110447-3224-4a33-8760-24662d4e9418-medrb.jpg'},
+    {mk:'Krone',md:'BiG X 780',ty:'Forage Harvester',cat:'Harvesters',u:'hr',lo:240000,hi:495000,h:50,img:'uploads/1e385ac8-3ceb-46ae-b276-5590d5492d18-medrb.jpg'},
+    {mk:'Apache',md:'AS1240',ty:'Self-Propelled Sprayer',cat:'Sprayers',u:'hr',lo:95000,hi:235000,h:8,img:'uploads/bf602162-c79b-415e-ba48-07c32479c913-medrb.jpg'},
+    {mk:'Peterbilt',md:'567',ty:'Sleeper Truck Tractor',cat:'Trucks',u:'mi',lo:75000,hi:185000,h:210,img:'uploads/Screenshot 2026-05-28 at 3.09.35 PM.png'}
+  ];
+  TAGS = ['Low Hours','Needs Title','Like New','Runs & Drives','One Owner','No Reserve','As-Is Where-Is','New Tires','Fleet Maintained','Recent Service','Cold A/C','Clean Title'];
+  NOTES = ['Runs and operates; hydraulics fully functional.','Cold A/C confirmed at inspection.','Minor hydraulic seep at boom cylinder.','Title in transit — allow 2–3 weeks.','New batteries; fresh service prior to sale.','Check-engine light intermittent; cause undiagnosed.','Undercarriage measured ~70% remaining.','Sold on bill of sale only — no title.','Tier 4 Final emissions; DEF system intact.','Recent DOT inspection on file.'];
+  nextId = 1;
+
+  rnd(a,b){ return a + Math.random()*(b-a); }
+  pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  inc(b){ if(b<1000) return 100; if(b<5000) return 250; if(b<25000) return 500; if(b<100000) return 1000; return 2500; }
+  sn(){ const c='ABCDEFGHJKLMNPRSTUVWXYZ0123456789'; let s=''; for(let i=0;i<7;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+  tagsFor(){ const p=[...this.TAGS]; const n=Math.random()<0.35?1:2; const out=[]; for(let i=0;i<n;i++){ out.push(p.splice(Math.floor(Math.random()*p.length),1)[0]); } return out; }
+
+  makeLot(){
+    const e = this.pick(this.CATALOG);
+    const yr = Math.floor(this.rnd(2012,2023));
+    const obStep = this.inc(e.lo);
+    const openBid = Math.max(obStep, Math.round(e.lo*this.rnd(0.3,0.55)/obStep)*obStep);
+    const meter = e.u==='mi' ? Math.round(this.rnd(60,280))*1000 : Math.round(this.rnd(1.2,13)*1000);
+    const mx = Math.random()<0.3 ? Math.round((openBid*this.rnd(1.4,3.2))/obStep)*obStep : null;
+    const notes = Math.random()<0.4 ? [this.pick(this.NOTES)] : [];
+    return { id:this.nextId++, mk:e.mk, md:e.md, ty:e.ty, cat:e.cat, hue:e.h, unit:e.u, img:e.img||null,
+      yr, bid:openBid, bids:0, meter, openBid, maxBid:mx, vin:e.cat.slice(0,3).toUpperCase()+'0'+this.sn(),
+      secs:60, mine:false, userBid:false, flash:null, fl:0, bidFlash:0,
+      cond:this.pick(['Excellent','Good \u2013 well maintained','Used \u2013 normal wear','Fair \u2013 runs strong']),
+      tags:this.tagsFor(), notes };
+  }
+
+  seed(){
+    this.nextId=1;
+    const queue=[]; for(let i=0;i<20;i++) queue.push(this.makeLot());
+    const soldHistory=[]; for(let i=0;i<3;i++){ const l=this.makeLot(); l.soldPrice=l.bid; soldHistory.push(l); }
+    this.setState({ queue, idx:0, soldToday:0, maxBid:'', soldHistory });
+  }
+
+  auctioneerVideoRef = React.createRef();
+  filmRef = React.createRef();
+  curCardRef = React.createRef();
+  frameRef = React.createRef();
+  stageRef = React.createRef();
+  auctioneerBoxRef = React.createRef();
+  bidCardBoxRef = React.createRef();
+  _drag = null;
+
+  onDragDown(module, e){
+    e.preventDefault();
+    const boxRef = module==='auctioneer' ? this.auctioneerBoxRef : this.bidCardBoxRef;
+    const box = boxRef.current, stage = this.stageRef.current;
+    if(!box || !stage) return;
+    try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(err){}
+    const br = box.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    this._drag = {
+      module, pid: e.pointerId,
+      startX: e.clientX, startY: e.clientY,
+      startLeft: br.left - sr.left, startTop: br.top - sr.top,
+      w: br.width, h: br.height, sw: sr.width, sh: sr.height
+    };
+  }
+  onDragMove(e){
+    const d = this._drag;
+    if(!d || d.pid !== e.pointerId) return;
+    const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+    let left = d.startLeft + dx, top = d.startTop + dy;
+    left = Math.max(8, Math.min(d.sw - d.w - 8, left));
+    top = Math.max(8, Math.min(d.sh - d.h - 8, top));
+    const key = d.module==='auctioneer' ? 'auctPos' : 'bidPos';
+    this.setState({ [key]: { left, top } });
+  }
+  onDragUp(e){
+    if(this._drag && this._drag.pid === e.pointerId) this._drag = null;
+  }
+  _lastCenteredIdx = 0;
+  componentDidMount(){
+    this.seed(); this.iv = setInterval(()=>this.loop(), 1000);
+    const v = this.auctioneerVideoRef.current;
+    if(v){
+      const markOk = () => { if(!this.state.auctioneerOk) this.setState({auctioneerOk:true}); };
+      const markFail = () => this.setState({auctioneerOk:false});
+      ['loadeddata','canplay','canplaythrough','playing'].forEach(ev => v.addEventListener(ev, markOk));
+      v.addEventListener('error', markFail);
+      v.muted = true; v.loop = true; v.defaultMuted = true;
+      v.src = 'uploads/rb_auctioneer.mp4';
+      const p = v.play();
+      if(p && p.then) p.then(markOk).catch(()=>{});
+      // Backup poll: covers any environment where the above events never
+      // fire even though the video is actually decodable.
+      let tries = 0;
+      this._auctioneerPoll = setInterval(() => {
+        tries++;
+        if(v.readyState >= 2){ markOk(); clearInterval(this._auctioneerPoll); }
+        else if(tries > 20){ clearInterval(this._auctioneerPoll); }
+      }, 250);
+    }
+    const syncFrame = () => {
+      const c = this.filmRef.current, card = this.curCardRef.current, f = this.frameRef.current;
+      if(c && card && f){
+        const cr = c.getBoundingClientRect(), pr = card.getBoundingClientRect();
+        f.style.transform = 'none';
+        f.style.left = (pr.left - cr.left) + 'px';
+        f.style.width = pr.width + 'px';
+      }
+      this._syncRaf = requestAnimationFrame(syncFrame);
+    };
+    this._syncRaf = requestAnimationFrame(syncFrame);
+    if(this.filmRef.current){
+      this._filmRo = new ResizeObserver(() => {
+        if(!this._userScrolling) this.centerCurrent(false);
+      });
+      this._filmRo.observe(this.filmRef.current);
+    }
+  }
+  componentWillUnmount(){
+    clearInterval(this.iv);
+    clearTimeout(this._recenterTimer);
+    clearTimeout(this._suppressClearTimer);
+    clearInterval(this._auctioneerPoll);
+    cancelAnimationFrame(this._syncRaf);
+    if(this._filmRo) this._filmRo.disconnect();
+  }
+  centerCurrent(smooth){
+    const c = this.filmRef.current, card = this.curCardRef.current;
+    if(!c || !card) return;
+    this._suppressScroll = true;
+    clearTimeout(this._suppressClearTimer);
+    const left = card.offsetLeft - (c.clientWidth - card.clientWidth)/2;
+    c.scrollTo({ left: Math.max(0,left), behavior: smooth ? 'smooth' : 'auto' });
+    this._suppressClearTimer = setTimeout(()=>{ this._suppressScroll = false; }, smooth ? 700 : 60);
+  }
+  onFilmScroll(){
+    if(this._suppressScroll) return;
+    clearTimeout(this._recenterTimer);
+    this._recenterTimer = setTimeout(()=>{ this.centerCurrent(true); }, 3000);
+  }
+  componentDidUpdate(){
+    if(!this._scrollListenerAttached && this.filmRef.current){
+      this._scrollListenerAttached = true;
+      this.filmRef.current.addEventListener('scroll', ()=>this.onFilmScroll());
+    }
+    if(!this._centeredOnce && this.curCardRef.current){
+      this._centeredOnce = true;
+      this._lastCenteredIdx = this.state.idx;
+      this.centerCurrent(false);
+    } else if(this._lastCenteredIdx !== this.state.idx){
+      this._lastCenteredIdx = this.state.idx;
+      this.centerCurrent(true);
+    }
+  }
+
+  loop(){
+    const sp = this.props.simSpeed ?? 1, ba = this.props.botActivity ?? 0.5;
+    let queue = this.state.queue.map(l=>({...l}));
+    let idx = this.state.idx;
+    let soldToday = this.state.soldToday;
+    let maxBidState = this.state.maxBid;
+    let soldHistory = this.state.soldHistory;
+    const cur = queue[idx];
+    if(cur){
+      if(cur.flash){
+        cur.fl -= sp;
+        if(cur.fl<=0){
+          idx += 1; maxBidState='';
+          if(cur.flash==='sold'){ soldHistory = [...soldHistory, {...cur, soldPrice:cur.bid}].slice(-50); }
+        }
+      } else {
+        cur.secs -= sp;
+        if(cur.secs>0){
+          const ch = ba*0.05*(cur.secs<20?3:1);
+          if(Math.random()<ch){
+            cur.bid += this.inc(cur.bid); cur.bids += 1; cur.secs = 60;
+            cur.mine = !!(cur.maxBid && cur.bid <= cur.maxBid); cur.bidFlash=(cur.bidFlash||0)+1;
+          }
+        }
+        if(cur.secs<=0){
+          if(cur.bids===0){ cur.bid += this.inc(cur.bid); cur.bids = 1; }
+          cur.flash='sold'; cur.fl=2.6; soldToday+=1;
+        }
+      }
+    }
+    while(queue.length < idx+14) queue.push(this.makeLot());
+    this.setState({ queue, idx, soldToday, maxBid:maxBidState, soldHistory, t:this.state.t+1 });
+  }
+
+  placeBid(){
+    if(this.state.biddingOn===false) return;
+    this.setState(s=>{
+      const queue = s.queue.map((l,i)=> i===s.idx && !l.flash ? {...l, bid:l.bid+this.inc(l.bid), bids:l.bids+1, secs:60, mine:true, userBid:true, bidFlash:(l.bidFlash||0)+1} : l);
+      return { queue };
+    });
+  }
+  placeMaxBid(amount){
+    if(this.state.biddingOn===false) return;
+    this.setState(s=>{
+      const queue = s.queue.map((l,i)=>{
+        if(i!==s.idx || l.flash) return l;
+        const min = l.bid + this.inc(l.bid);
+        if(amount < min) return l;
+        return {...l, bid:min, bids:l.bids+1, secs:60, mine:true, userBid:true, maxBid:amount, bidFlash:(l.bidFlash||0)+1};
+      });
+      return { queue };
+    });
+  }
+
+  renderVals(){
+    const S = this.state;
+    const money = n => '$'+Math.round(n).toLocaleString('en-US');
+    const clock = s => { s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+    const img = (hue,light) => 'background:repeating-linear-gradient(135deg, hsl('+hue+' 15% '+light+'%) 0 13px, hsl('+hue+' 15% '+(light+4)+'%) 13px 26px)';
+    const photo = u => 'background:#0c1116 url("'+u+'") center/cover no-repeat';
+
+    const map = (l) => {
+      const next = this.inc(l.bid);
+      const urgent = l.secs<=30 && !l.flash;
+      const winning = l.mine && !l.flash;
+      const outbid = l.userBid && !l.mine && !l.flash;
+      let badgeText='', badgeStyle='';
+      if(winning){ badgeText='YOU\u2019RE WINNING'; badgeStyle='background:#1f8a4c;color:#fff'; }
+      else if(outbid){ badgeText='OUTBID'; badgeStyle='background:#cf3b2e;color:#fff'; }
+      return {
+        lotNo:'LOT '+(1000+l.id),
+        title:l.yr+' '+l.mk+' '+l.md, sub:l.ty, cond:l.cond,
+        meterLabel: l.meter.toLocaleString('en-US')+' '+(l.unit==='mi'?'mi':'hrs'),
+        tags:(l.tags||[]),
+        timeLabel:clock(l.secs), timeStyle: urgent?'color:#ff5b45':'color:#fff', urgent,
+        bidLabel:money(l.bid), bidsLabel:l.bids+(l.bids===1?' bid':' bids'),
+        nextLabel:'Bid '+money(l.bid+next),
+        hasMax: !!l.maxBid && !l.flash, maxBidLabel: l.maxBid ? money(l.maxBid) : '',
+        showBadge: winning||outbid, badgeText, badgeStyle,
+        bidAnim: l.bidFlash ? ('animation:ulb4BidFlash'+(l.bidFlash%2?'A':'B')+' 1.2s linear') : '',
+        flashOn: !!l.flash, flashSoldOn: l.flash==='sold',
+        flashText: l.flash==='sold'?'SOLD':'NO SALE',
+        flashStyle: l.flash==='sold'?'background:rgba(31,138,76,.88)':'background:rgba(45,52,59,.88)',
+        hasNote: (l.notes||[]).length>0, note: (l.notes||[])[0]||'',
+        onBid:()=>this.placeBid(),
+        imgStyle: l.img ? photo(l.img) : img(l.hue,20),
+        openBidLabel: money(l.openBid),
+        _raw:l
+      };
+    };
+
+    const cur = S.queue[S.idx] ? map(S.queue[S.idx]) : {
+      lotNo:'—', title:'Preparing next lot…', sub:'', cond:'', meterLabel:'', tags:[],
+      timeLabel:'0:00', timeStyle:'color:#fff', urgent:false, bidLabel:'$0', bidsLabel:'0 bids',
+      nextLabel:'Bid', hasMax:false, maxBidLabel:'', showBadge:false, badgeText:'', badgeStyle:'',
+      bidAnim:'', flashOn:false, flashSoldOn:false, flashText:'', flashStyle:'', hasNote:false, note:'',
+      onBid:()=>{}, imgStyle:'background:#11181f'
+    };
+
+    const upcoming = S.queue.slice(S.idx+1, S.idx+9);
+    const filmRow = [];
+    // One continuous, append-only strip keyed by lot id — a lot's DOM node
+    // persists as it moves from upcoming -> current -> sold, so the strip
+    // only ever grows/scrolls, it never remounts nodes.
+    (S.soldHistory||[]).forEach(l=>{
+      filmRow.push({ key:'lot'+l.id, ref:null, width:'150px', isCurrent:false, showPos:false, isSold:true,
+        lotNo:'LOT '+(1000+l.id), title:l.yr+' '+l.mk+' '+l.md,
+        imgStyle:(l.img ? photo(l.img) : img(l.hue,20)),
+        priceLabel: money(l.soldPrice), priceColor:'#7cc99a',
+        cardStyle:'border:1px solid #1f8a4c;opacity:.85' });
+    });
+    if(S.queue[S.idx]){
+      const c = map(S.queue[S.idx]);
+      filmRow.push({ key:'lot'+S.queue[S.idx].id, ref:this.curCardRef, width:'190px', isCurrent:true, showPos:false,
+        lotNo:c.lotNo, title:c.title, imgStyle:c.imgStyle,
+        priceLabel:c.bidLabel, priceColor:'#ffb066',
+        timeLabel:c.timeLabel, timeStyle:c.timeStyle,
+        cardStyle:'border:1px solid #23292f' });
+    }
+    upcoming.forEach((l,i)=>{
+      const o = map(l);
+      filmRow.push({ key:'lot'+l.id, ref:null, width:'150px', isCurrent:false, showPos:true,
+        lotNo:o.lotNo, title:o.title, imgStyle:o.imgStyle,
+        priceLabel:o.openBidLabel, priceColor:'#cdd4da',
+        posLabel: i===0?'UP NEXT':('+'+(i+1)),
+        timeLabel:'', timeStyle:'',
+        cardStyle:'border:1px solid #23292f' });
+    });
+
+    return {
+      locLabel:'Orlando, FL',
+      lotProgressLabel:'Lot '+(S.idx+1)+' today',
+      soldTodayLabel: S.soldToday+(S.soldToday===1?' sold':' sold'),
+      auctioneerPos: S.auctPos ? ('left:'+S.auctPos.left+'px;top:'+S.auctPos.top+'px') : ((this.props.auctioneerCorner ?? 'bottom-right')==='top-right' ? 'top:16px;right:16px' : 'bottom:20px;right:20px'),
+      bidCardPos: S.bidPos ? ('left:'+S.bidPos.left+'px;top:'+S.bidPos.top+'px') : 'bottom:20px;left:20px',
+      stageRef: this.stageRef,
+      auctioneerBoxRef: this.auctioneerBoxRef,
+      bidCardBoxRef: this.bidCardBoxRef,
+      onAuctDragDown: (e)=>this.onDragDown('auctioneer', e),
+      onBidDragDown: (e)=>this.onDragDown('bid', e),
+      onDragMove: (e)=>this.onDragMove(e),
+      onDragUp: (e)=>this.onDragUp(e),
+      auctioneerVideoRef: this.auctioneerVideoRef,
+      filmRef: this.filmRef,
+      frameRef: this.frameRef,
+      auctioneerFallback: !S.auctioneerOk,
+      muteIcon: S.auctioneerMuted ? '\uD83D\uDD07' : '\uD83D\uDD0A',
+      onToggleMute: () => this.setState(s => {
+        const next = !s.auctioneerMuted;
+        const v = this.auctioneerVideoRef.current;
+        if(v) v.muted = next;
+        return { auctioneerMuted: next };
+      }),
+      cur, filmRow,
+      biddingOn: S.biddingOn!==false, bidOff: S.biddingOn===false,
+      maxBidValue: S.maxBid || '',
+      maxBidDisabled: (S.biddingOn===false) || !(S.maxBid && (''+S.maxBid).trim().length>0),
+      maxBidBtnStyle: (S.maxBid && (''+S.maxBid).trim().length>0) ? 'background:#F96C00;color:#fff;cursor:pointer' : 'background:rgba(255,255,255,.14);color:rgba(255,255,255,.5);cursor:not-allowed',
+      onMaxBidChange: (e)=>this.setState({maxBid: e.target.value.replace(/[^0-9]/g,'')}),
+      onSubmitMaxBid: ()=>{ const v=+(''+(S.maxBid||'')).replace(/[^0-9]/g,''); if(!v) return; this.placeMaxBid(v); this.setState({maxBid:''}); }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

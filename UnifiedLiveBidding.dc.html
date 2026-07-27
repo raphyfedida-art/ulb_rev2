@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<rect width="100" height="100" fill="#11181f"/>
+<rect x="30" y="30" width="40" height="26" rx="3" fill="#cf3b2e"/>
+<rect x="30" y="60" width="40" height="5" rx="2.5" fill="#3a434d"/>
+<rect x="30" y="60" width="22" height="5" rx="2.5" fill="#cf3b2e"/>
+</svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#edeff1}
+@keyframes ulbIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes ulbFade{from{opacity:0}to{opacity:1}}
+@keyframes ulbPulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes ulbBidFlashA{0%{background:transparent;color:var(--bidc,#11181f)}6%{background:#fde3c2;color:#cf5a0e}16%{background:transparent;color:var(--bidc,#11181f)}26%{background:#fde3c2;color:#cf5a0e}36%{background:transparent;color:var(--bidc,#11181f)}46%{background:#fde3c2;color:#cf5a0e}60%{background:transparent;color:var(--bidc,#11181f)}100%{background:transparent;color:var(--bidc,#11181f)}}
+@keyframes ulbBidFlashB{0%{background:transparent;color:var(--bidc,#11181f)}6%{background:#fde3c2;color:#cf5a0e}16%{background:transparent;color:var(--bidc,#11181f)}26%{background:#fde3c2;color:#cf5a0e}36%{background:transparent;color:var(--bidc,#11181f)}46%{background:#fde3c2;color:#cf5a0e}60%{background:transparent;color:var(--bidc,#11181f)}100%{background:transparent;color:var(--bidc,#11181f)}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c4cad0;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+button:disabled{opacity:.4 !important;cursor:not-allowed !important}
+</style>
+</helmet>
+
+<div style="height:100vh;overflow:hidden;display:flex;flex-direction:column;font-family:'Inter',system-ui,sans-serif;color:#11181f">
+
+  <div style="background:#11181f;color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;height:50px;flex:none">
+    <div style="display:flex;align-items:baseline;gap:10px">
+      <span style="font-weight:800;letter-spacing:.06em;font-size:16px">RITCHIE BROS.</span>
+      <span style="width:1px;height:16px;background:#3a434d"></span>
+      <span style="font-size:13px;color:#aeb6bf;letter-spacing:.01em">Unified Live Bidding</span>
+      <div style="display:flex;gap:3px;margin-left:2px">
+        <span style="font:700 11px 'Inter',sans-serif;color:#11181f;background:#cdd4da;border:1px solid #cdd4da;border-radius:5px;padding:3px 9px;letter-spacing:.02em">v1</span>
+        <a href="UnifiedLiveBiddingV2.dc.html" style="text-decoration:none;font:600 11px 'Inter',sans-serif;color:#cdd4da;border:1px solid #3a434d;border-radius:5px;padding:3px 9px;letter-spacing:.02em" style-hover="background:#2a333c">v2</a>
+        <a href="UnifiedLiveBiddingV3.dc.html" style="text-decoration:none;font:600 11px 'Inter',sans-serif;color:#cdd4da;border:1px solid #3a434d;border-radius:5px;padding:3px 9px;letter-spacing:.02em" style-hover="background:#2a333c">v3</a>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;background:#cf3b2e;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.08em">
+      <span style="width:7px;height:7px;border-radius:50%;background:#fff;animation:ulbPulse 1.4s infinite"></span>LIVE
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:18px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#c4ccd3">
+      <span>{{ liveLots }}</span>
+      <span style="color:#8b949d">{{ nextGroupLabel }}</span>
+      <span style="width:30px;height:30px;border-radius:50%;background:#2a333c;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;font-size:12px;color:#cdd4da">RB</span>
+    </div>
+  </div>
+
+  <div style="position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e3e7ea;display:flex;align-items:center;gap:12px;padding:9px 18px;flex:none;flex-wrap:wrap">
+    <div style="display:flex;border:1px solid #d9dee3;border-radius:9px;overflow:hidden;flex:none">
+      <button onClick="{{ onModeSold }}" style="padding:8px 16px;border:none;cursor:pointer;font:600 13px 'Inter',sans-serif;{{ modeSoldStyle }}">Sold</button>
+      <button onClick="{{ onModeActive }}" style="padding:8px 16px;border:none;cursor:pointer;font:600 13px 'Inter',sans-serif;border-left:1px solid #d9dee3;{{ modeActiveStyle }}">Active</button>
+    </div>
+    <div style="position:relative;flex:none">
+      <button onClick="{{ onToggleLocMenu }}" style="display:flex;align-items:center;gap:10px;min-width:170px;padding:8px 14px;border-radius:9px;border:1px solid #d9dee3;background:#fff;cursor:pointer;font:600 13px 'Inter',sans-serif;color:#11181f" style-hover="border-color:#aeb6bf">
+        <span style="flex:1;text-align:left">{{ locBtnLabel }}</span>
+        <span style="color:#8a929b;display:flex"><sc-if value="{{ locOpen }}" hint-placeholder-val=""><svg width="10" height="10" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"></path></svg></sc-if><sc-if value="{{ locClosed }}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"></path></svg></sc-if></span>
+      </button>
+      <sc-if value="{{ locOpen }}" hint-placeholder-val="">
+        <div onClick="{{ onCloseLocMenu }}" style="position:fixed;inset:0;z-index:35"></div>
+        <div style="position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:#fff;border:1px solid #e3e7ea;border-radius:11px;box-shadow:0 14px 36px rgba(17,24,31,.18);padding:7px;width:236px;max-height:62vh;overflow-y:auto">
+          <button onClick="{{ onClearLocs }}" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;cursor:pointer;border-radius:7px;font:600 13px 'Inter',sans-serif;color:#11181f" style-hover="background:#f4f6f7">
+            <span style="width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none;{{ allLocStyle }}"><sc-if value="{{ allLocOn }}" hint-placeholder-val=""><svg width="11" height="11" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></sc-if></span>All Locations
+          </button>
+          <div style="height:1px;background:#eef1f3;margin:5px 4px"></div>
+          <sc-for list="{{ locOptions }}" as="lc" hint-placeholder-count="8">
+            <button onClick="{{ lc.onToggle }}" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;cursor:pointer;border-radius:7px;font:500 13px 'Inter',sans-serif;color:#39424c" style-hover="background:#f4f6f7">
+              <span style="width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none;{{ lc.boxStyle }}"><sc-if value="{{ lc.on }}" hint-placeholder-val=""><svg width="11" height="11" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></sc-if></span>
+              <span style="flex:1">{{ lc.name }}</span>
+              <span style="font:600 10.5px 'IBM Plex Mono',monospace;color:#aeb6bf">{{ lc.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <div style="position:relative;flex:none">
+      <button onClick="{{ onToggleCatMenu }}" style="display:flex;align-items:center;gap:10px;min-width:190px;padding:8px 14px;border-radius:9px;border:1px solid #d9dee3;background:#fff;cursor:pointer;font:600 13px 'Inter',sans-serif;color:#11181f" style-hover="border-color:#aeb6bf">
+        <span style="flex:1;text-align:left">{{ catBtnLabel }}</span>
+        <span style="color:#8a929b;display:flex"><sc-if value="{{ catOpen }}" hint-placeholder-val=""><svg width="10" height="10" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"></path></svg></sc-if><sc-if value="{{ catClosed }}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"></path></svg></sc-if></span>
+      </button>
+      <sc-if value="{{ catOpen }}" hint-placeholder-val="">
+        <div onClick="{{ onCloseCatMenu }}" style="position:fixed;inset:0;z-index:35"></div>
+        <div style="position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:#fff;border:1px solid #e3e7ea;border-radius:11px;box-shadow:0 14px 36px rgba(17,24,31,.18);padding:7px;width:256px;max-height:62vh;overflow-y:auto">
+          <button onClick="{{ onClearCats }}" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;cursor:pointer;border-radius:7px;font:600 13px 'Inter',sans-serif;color:#11181f" style-hover="background:#f4f6f7">
+            <span style="width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none;{{ allCatStyle }}"><sc-if value="{{ allCatOn }}" hint-placeholder-val=""><svg width="11" height="11" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></sc-if></span>All Categories
+          </button>
+          <div style="height:1px;background:#eef1f3;margin:5px 4px"></div>
+          <sc-for list="{{ catOptions }}" as="c" hint-placeholder-count="8">
+            <button onClick="{{ c.onToggle }}" style="display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;cursor:pointer;border-radius:7px;font:500 13px 'Inter',sans-serif;color:#39424c" style-hover="background:#f4f6f7">
+              <span style="width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none;{{ c.boxStyle }}"><sc-if value="{{ c.on }}" hint-placeholder-val=""><svg width="11" height="11" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></sc-if></span>
+              <span style="flex:1">{{ c.name }}</span>
+              <span style="font:600 10.5px 'IBM Plex Mono',monospace;color:#aeb6bf">{{ c.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <div style="position:relative;flex:none;width:340px;max-width:42vw">
+      <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aeb6bf;pointer-events:none;display:flex"><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"></path></svg></span>
+      <input value="{{ query }}" onInput="{{ onSearch }}" placeholder="Search lot #, brand, category, location…" style="width:100%;padding:8px 30px;border-radius:9px;border:1px solid #d9dee3;background:#fff;font:500 13px 'Inter',sans-serif;color:#11181f;outline:none" style-focus="border-color:#11181f" />
+      <sc-if value="{{ hasQuery }}" hint-placeholder-val="">
+        <button onClick="{{ onClearSearch }}" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:#8a929b;padding:2px 4px;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path></svg></button>
+      </sc-if>
+    </div>
+    <div style="flex:1"></div>
+    <button onClick="{{ onToggleWatchlist }}" style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #d9dee3;font:600 12.5px 'Inter',sans-serif;cursor:pointer;flex:none;{{ watchToggleStyle }}">
+      <span style="color:#d9a514;display:flex"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></span> Watchlist <span style="opacity:.7">{{ watchCount }}</span>
+    </button>
+    <div style="display:flex;border:1px solid #d9dee3;border-radius:8px;overflow:hidden;flex:none">
+      <button onClick="{{ onClassic }}" style="padding:7px 13px;border:none;cursor:pointer;font:600 12px 'Inter',sans-serif;{{ vClassic }}">Standard</button>
+      <button onClick="{{ onCompact }}" style="padding:7px 13px;border:none;cursor:pointer;font:600 12px 'Inter',sans-serif;border-left:1px solid #d9dee3;{{ vCompact }}">Compact</button>
+      <button onClick="{{ onSpotlight }}" style="padding:7px 13px;border:none;cursor:pointer;font:600 12px 'Inter',sans-serif;border-left:1px solid #d9dee3;{{ vSpot }}">Gallery</button>
+      <button onClick="{{ onList }}" style="padding:7px 13px;border:none;cursor:pointer;font:600 12px 'Inter',sans-serif;border-left:1px solid #d9dee3;{{ listBtnStyle }}">List</button>
+    </div>
+    <div style="position:relative;flex:none">
+      <button onClick="{{ onTogglePrefs }}" style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;border:1px solid #d9dee3;background:#fff;cursor:pointer;font:600 12.5px 'Inter',sans-serif;color:#11181f" style-hover="border-color:#aeb6bf">
+        <span style="display:flex;color:inherit"><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M40,92H70.06a36,36,0,0,0,67.88,0H216a12,12,0,0,0,0-24H137.94a36,36,0,0,0-67.88,0H40a12,12,0,0,0,0,24Zm64-24A12,12,0,1,1,92,80,12,12,0,0,1,104,68Zm112,96H201.94a36,36,0,0,0-67.88,0H40a12,12,0,0,0,0,24h94.06a36,36,0,0,0,67.88,0H216a12,12,0,0,0,0-24Zm-48,24a12,12,0,1,1,12-12A12,12,0,0,1,168,188Z"></path></svg></span> Settings
+      </button>
+      <sc-if value="{{ prefsOpen }}" hint-placeholder-val="">
+        <div onClick="{{ onClosePrefs }}" style="position:fixed;inset:0;z-index:35"></div>
+        <div style="position:absolute;top:calc(100% + 6px);right:0;z-index:40;background:#fff;border:1px solid #e3e7ea;border-radius:11px;box-shadow:0 14px 36px rgba(17,24,31,.18);padding:10px 12px;width:236px">
+          <div style="font:700 11px 'Inter',sans-serif;color:#8a929b;letter-spacing:.06em;text-transform:uppercase;padding:2px 4px 8px">Preferences</div>
+          <sc-for list="{{ prefRows }}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 4px">
+              <span style="font:500 13px 'Inter',sans-serif;color:#11181f">{{ p.label }}</span>
+              <button onClick="{{ p.onToggle }}" role="switch" aria-checked="{{ p.checked }}" style="{{ p.trackStyle }}">
+                <span style="{{ p.knobStyle }}"></span>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;align-items:stretch;min-height:0">
+  <div style="flex:1;min-width:0;overflow-y:auto;padding:14px clamp(12px,2vw,22px)">
+    <sc-if value="{{ activeMode }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ isCard }}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="2">
+       <div>
+        <div style="{{ b.divStyle }}">
+         <div style="font:700 12px 'Inter',sans-serif;color:#11181f;letter-spacing:.02em">{{ b.blockLabel }}</div>
+         <div style="font:600 11px 'IBM Plex Mono',monospace;color:#8a929b">{{ b.openedLabel }}</div>
+         <div style="flex:1;height:1px;background:#d9dee3"></div>
+         <div style="font-size:10.5px;color:#8a929b">{{ b.countLabel }}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{ gridMin }},1fr));gap:12px">
+        <sc-for list="{{ b.lots }}" as="l" hint-placeholder-count="8">
+          <sc-if value="{{ isClassic }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ l.onOpen }}" style="background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .12s,box-shadow .12s;{{ l.cardStyle }}" style-hover="transform:translateY(-2px);box-shadow:0 8px 20px rgba(17,24,31,.13)">
+            <div style="position:relative;height:128px;{{ l.imgStyle }}">
+              <div style="position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:6px">
+                <span style="background:rgba(255,255,255,.92);color:#39424c;font:600 10px 'IBM Plex Mono',monospace;padding:3px 6px;border-radius:5px">{{ l.lotNo }}</span>
+              </div>
+              <button onClick="{{ l.onWatch }}" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(17,24,31,.78);cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;{{ l.watchStyle }};display:flex;align-items:center;justify-content:center"><sc-if value="{{ l.watched }}" hint-placeholder-val=""><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></sc-if><sc-if value="{{ l.unwatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"></path></svg></sc-if></button>
+              <div style="position:absolute;bottom:8px;right:8px;background:rgba(255,255,255,.95);padding:3px 8px;border-radius:5px;display:flex;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,.12)">
+                <sc-if value="{{ l.urgent }}" hint-placeholder-val=""><span style="width:6px;height:6px;border-radius:50%;background:#cf3b2e;animation:ulbPulse 1s infinite"></span></sc-if>
+                <span style="font:600 13px 'IBM Plex Mono',monospace;{{ l.timeStyle }}">{{ l.timeLabel }}</span>
+              </div>
+              <div style="position:absolute;bottom:9px;left:9px;font:500 9px 'IBM Plex Mono',monospace;color:#8a929b;letter-spacing:.1em">{{ l.imgLabel }}</div>
+              <sc-if value="{{ l.flashOn }}" hint-placeholder-val="">
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;{{ l.flashStyle }}"><span style="color:#fff;font:800 22px 'Inter',sans-serif;letter-spacing:.1em">{{ l.flashText }}</span></div>
+              </sc-if>
+              <sc-if value="{{ l.closing30 }}" hint-placeholder-val="">
+                <div style="position:absolute;left:0;right:0;bottom:0;height:8px;background:#e3e7ea">
+                  <div style="{{ l.closing30BarStyle }}"></div>
+                </div>
+              </sc-if>
+            </div>
+            <div style="padding:10px 11px 11px;display:flex;flex-direction:column;gap:6px;flex:1">
+              <sc-if value="{{ l.showBadge }}" hint-placeholder-val=""><span style="align-self:flex-start;font:700 9.5px 'Inter',sans-serif;letter-spacing:.07em;padding:3px 8px;border-radius:5px;{{ l.badgeStyle }}">{{ l.badgeText }}</span></sc-if>
+              <div style="font:600 13.5px/1.25 'Inter',sans-serif;color:#11181f;min-height:33px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ l.title }}</div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+                <div style="display:flex;flex-wrap:wrap;gap:4px">
+                  <sc-for list="{{ l.tags }}" as="t" hint-placeholder-count="2"><span style="font:600 9.5px 'Inter',sans-serif;letter-spacing:.02em;padding:2px 6px;border-radius:4px;background:rgba(17,24,31,.07);color:#39424c;white-space:nowrap">{{ t }}</span></sc-for>
+                </div>
+              </div>
+              <div style="margin-top:auto;padding-top:4px">
+                <div style="font:700 17px 'IBM Plex Mono',monospace;color:#11181f;--bidc:#11181f;{{ l.bidAnim }}">{{ l.bidLabel }}</div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:2px">
+                  <sc-if value="{{ l.hasMax }}" hint-placeholder-val="">
+                    <span style="display:inline-flex;align-items:center;gap:3px;font:700 9.5px 'Inter',sans-serif;letter-spacing:.03em;padding:3px 7px 3px 6px;border-radius:5px;background:#fff1e6;color:#c2560a;white-space:nowrap"><span style="font-size:8px;line-height:1">▲</span>{{ l.maxLabel }}</span>
+                  </sc-if>
+                  <span style="font-size:10.5px;color:#626b75;white-space:nowrap">{{ l.bidsLabel }}</span>
+                </div>
+              </div>
+              <button onClick="{{ l.onBid }}" disabled="{{ bidOff }}" style="margin-top:2px;width:100%;background:#F96C00;color:#fff;border:none;padding:9px;border-radius:7px;font:700 13px 'Inter',sans-serif;cursor:pointer" style-hover="background:#cc5800">{{ l.nextLabel }}</button>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isCompact }}" hint-placeholder-val="">
+          <div onClick="{{ l.onOpen }}" style="background:#fff;border-radius:9px;overflow:hidden;display:flex;cursor:pointer;transition:box-shadow .12s;{{ l.cardStyle }}" style-hover="box-shadow:0 6px 16px rgba(17,24,31,.12)">
+            <div style="position:relative;width:104px;flex:none;{{ l.imgStyle }}">
+              <button onClick="{{ l.onWatch }}" style="position:absolute;bottom:6px;left:6px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(17,24,31,.78);cursor:pointer;font-size:12px;line-height:1;{{ l.watchStyle }};display:flex;align-items:center;justify-content:center"><sc-if value="{{ l.watched }}" hint-placeholder-val=""><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></sc-if><sc-if value="{{ l.unwatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"></path></svg></sc-if></button>
+              <sc-if value="{{ l.flashOn }}" hint-placeholder-val=""><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;{{ l.flashStyle }}"><span style="color:#fff;font:800 14px 'Inter',sans-serif;letter-spacing:.05em">{{ l.flashText }}</span></div></sc-if>
+            </div>
+            <div style="flex:1;min-width:0;padding:9px 11px;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <span style="font:600 9px 'IBM Plex Mono',monospace;color:#8a929b">{{ l.lotNo }}</span>
+                <sc-if value="{{ l.showBadge }}" hint-placeholder-val=""><span style="font:700 8.5px 'Inter',sans-serif;letter-spacing:.05em;padding:2px 6px;border-radius:4px;{{ l.badgeStyle }}">{{ l.badgeText }}</span></sc-if>
+                <span style="margin-left:auto;font:600 12px 'IBM Plex Mono',monospace;{{ l.timeStyle }}">{{ l.timeLabel }}</span>
+              </div>
+              <div style="font:600 13px/1.2 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ l.title }}</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:10.5px;color:#626b75"><sc-for list="{{ l.tags }}" as="t" hint-placeholder-count="2"><span style="font:600 9px 'Inter',sans-serif;padding:2px 5px;border-radius:4px;background:rgba(17,24,31,.07);color:#39424c;white-space:nowrap">{{ t }}</span></sc-for></div>
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;gap:8px;padding-top:3px">
+                <div style="min-width:0"><div style="font:700 15px 'IBM Plex Mono',monospace;--bidc:#11181f;{{ l.bidAnim }}">{{ l.bidLabel }}</div><div style="font-size:10px;color:#626b75;white-space:nowrap">{{ l.bidsLabel }}</div></div>
+                <button onClick="{{ l.onBid }}" disabled="{{ bidOff }}" style="flex:none;background:#F96C00;color:#fff;border:none;padding:6px 11px;border-radius:6px;font:700 11.5px 'Inter',sans-serif;cursor:pointer" style-hover="background:#cc5800">{{ l.nextLabel }}</button>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isSpotlight }}" hint-placeholder-val="">
+          <div onClick="{{ l.onOpen }}" style="position:relative;border-radius:11px;overflow:hidden;cursor:pointer;height:230px;transition:transform .12s;{{ l.imgStyle }};{{ l.cardStyle }}" style-hover="transform:translateY(-2px)">
+            <div style="position:absolute;top:9px;left:9px;display:flex;align-items:center;gap:6px">
+              <sc-if value="{{ l.showBadge }}" hint-placeholder-val=""><span style="font:700 9px 'Inter',sans-serif;letter-spacing:.06em;padding:3px 7px;border-radius:5px;{{ l.badgeStyle }}">{{ l.badgeText }}</span></sc-if>
+            </div>
+            <button onClick="{{ l.onWatch }}" style="position:absolute;top:9px;right:9px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(17,24,31,.78);cursor:pointer;font-size:14px;line-height:1;{{ l.watchStyle }};display:flex;align-items:center;justify-content:center"><sc-if value="{{ l.watched }}" hint-placeholder-val=""><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></sc-if><sc-if value="{{ l.unwatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"></path></svg></sc-if></button>
+            <div style="position:absolute;top:45px;right:9px;background:rgba(255,255,255,.95);padding:3px 8px;border-radius:5px;display:flex;align-items:center;gap:5px">
+              <sc-if value="{{ l.urgent }}" hint-placeholder-val=""><span style="width:6px;height:6px;border-radius:50%;background:#cf3b2e;animation:ulbPulse 1s infinite"></span></sc-if>
+              <span style="font:600 12px 'IBM Plex Mono',monospace;{{ l.timeStyle }}">{{ l.timeLabel }}</span>
+            </div>
+            <sc-if value="{{ l.flashOn }}" hint-placeholder-val=""><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;{{ l.flashStyle }}"><span style="color:#fff;font:800 26px 'Inter',sans-serif;letter-spacing:.1em">{{ l.flashText }}</span></div></sc-if>
+            <div style="position:absolute;left:0;right:0;bottom:0;padding:32px 12px 12px;background:linear-gradient(to top,rgba(10,15,20,.93),rgba(10,15,20,.5) 55%,transparent)">
+              <div style="font:600 9px 'IBM Plex Mono',monospace;color:#aab2bb;letter-spacing:.06em">{{ l.lotNo }}</div>
+              <div style="font:700 15px/1.25 'Inter',sans-serif;color:#fff;margin:2px 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ l.title }}</div>
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
+                <div><div style="font:700 19px 'IBM Plex Mono',monospace;color:#fff;--bidc:#fff;{{ l.bidAnim }}">{{ l.bidLabel }}</div><div style="font-size:10px;color:#aab2bb;margin-top:1px">{{ l.bidsLabel }} · {{ l.st }}</div></div>
+                <button onClick="{{ l.onBid }}" disabled="{{ bidOff }}" style="flex:none;background:#fff;color:#11181f;border:none;padding:8px 13px;border-radius:7px;font:700 12.5px 'Inter',sans-serif;cursor:pointer" style-hover="background:#e9edf1">{{ l.nextLabel }}</button>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+        </sc-for>
+        </div>
+       </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ isList }}" hint-placeholder-val="">
+      <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="2">
+       <div>
+        <div style="{{ b.divStyle }}">
+         <div style="font:700 12px 'Inter',sans-serif;color:#11181f;letter-spacing:.02em">{{ b.blockLabel }}</div>
+         <div style="font:600 11px 'IBM Plex Mono',monospace;color:#8a929b">{{ b.openedLabel }}</div>
+         <div style="flex:1;height:1px;background:#d9dee3"></div>
+         <div style="font-size:10.5px;color:#8a929b">{{ b.countLabel }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{ b.lots }}" as="l" hint-placeholder-count="8">
+          <div onClick="{{ l.onOpen }}" style="background:#fff;border-radius:8px;display:flex;align-items:center;gap:14px;padding:8px 12px;cursor:pointer;{{ l.cardStyle }}" style-hover="box-shadow:0 3px 12px rgba(17,24,31,.1)">
+            <div style="width:84px;height:52px;border-radius:6px;flex:none;{{ l.imgStyle }}"></div>
+            <div style="flex:none;width:230px;min-width:0">
+              <div style="font:600 14px 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ l.title }}</div>
+              <div style="font-size:11.5px;color:#626b75;white-space:nowrap">{{ l.lotNo }}</div>
+            </div>
+            <div style="flex:none;width:170px;display:flex;flex-wrap:nowrap;gap:4px;align-items:center;overflow:hidden"><sc-for list="{{ l.tags }}" as="t" hint-placeholder-count="2"><span style="font:600 11px 'Inter',sans-serif;padding:3px 7px;border-radius:4px;background:rgba(17,24,31,.07);color:#39424c;white-space:nowrap">{{ t }}</span></sc-for></div>
+            <div style="flex:1;min-width:0"></div>
+            <sc-if value="{{ l.showBadge }}" hint-placeholder-val=""><span style="font:700 9.5px 'Inter',sans-serif;letter-spacing:.06em;padding:3px 8px;border-radius:5px;flex:none;{{ l.badgeStyle }}">{{ l.badgeText }}</span></sc-if>
+            <div style="text-align:right;flex:none;min-width:92px">
+              <div style="font:700 16px 'IBM Plex Mono',monospace;--bidc:#11181f;{{ l.bidAnim }}">{{ l.bidLabel }}</div>
+              <sc-if value="{{ l.hasMax }}" hint-placeholder-val=""><div style="font:600 10px 'IBM Plex Mono',monospace;color:#F96C00">{{ l.maxLabel }}</div></sc-if>
+              <div style="font-size:10.5px;color:#626b75;white-space:nowrap">{{ l.bidsLabel }}</div>
+            </div>
+            <div style="flex:none;width:60px;text-align:center">
+              <div style="font:600 14px 'IBM Plex Mono',monospace;{{ l.timeStyle }}">{{ l.timeLabel }}</div>
+              <div style="font-size:8.5px;color:#8a929b;letter-spacing:.08em">ENDS IN</div>
+            </div>
+            <button onClick="{{ l.onBid }}" disabled="{{ bidOff }}" style="flex:none;background:#F96C00;color:#fff;border:none;padding:9px 14px;border-radius:7px;font:700 12.5px 'Inter',sans-serif;cursor:pointer" style-hover="background:#cc5800">{{ l.nextLabel }}</button>
+            <button onClick="{{ l.onWatch }}" style="flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #d9dee3;background:#fff;cursor:pointer;font-size:14px;{{ l.watchStyleList }};display:flex;align-items:center;justify-content:center"><sc-if value="{{ l.watched }}" hint-placeholder-val=""><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></sc-if><sc-if value="{{ l.unwatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"></path></svg></sc-if></button>
+          </div>
+        </sc-for>
+        </div>
+       </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ noLots }}" hint-placeholder-val="">
+      <div style="text-align:center;padding:80px 20px;color:#8a929b">
+        <div style="font:700 18px 'Inter',sans-serif;color:#626b75;margin-bottom:6px">No lots match your filter</div>
+        <div style="font-size:13.5px">Try a different category or clear the watchlist filter.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasUpcoming }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-top:34px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div style="font:700 12px 'Inter',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#11181f">Upcoming Lots</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font:600 9.5px 'Inter',sans-serif;letter-spacing:.06em;color:#8a929b">SORT</span>
+            <div style="display:flex;border:1px solid #d9dee3;border-radius:7px;overflow:hidden">
+              <button onClick="{{ onSortTime }}" style="padding:5px 10px;border:none;cursor:pointer;font:600 11px 'Inter',sans-serif;{{ upSortTime }}">Auction Time</button>
+              <button onClick="{{ onSortCat }}" style="padding:5px 10px;border:none;cursor:pointer;font:600 11px 'Inter',sans-serif;border-left:1px solid #d9dee3;{{ upSortCat }}">Category</button>
+              <button onClick="{{ onSortFav }}" style="padding:5px 10px;border:none;cursor:pointer;font:600 11px 'Inter',sans-serif;border-left:1px solid #d9dee3;{{ upSortFav }}">Favorites</button>
+            </div>
+          </div>
+          <div style="flex:1;height:1px;background:#d9dee3"></div>
+          <div style="font:600 11px 'IBM Plex Mono',monospace;color:#8a929b">{{ upcomingCount }}</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e3e7ea;border-radius:10px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:118px 92px 1fr 84px 170px 96px 96px;gap:14px;padding:9px 14px;font:700 9.5px 'Inter',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8a929b;background:#f7f8f9;border-bottom:1px solid #e3e7ea">
+            <div>Auction Time</div>
+            <div>Item #</div>
+            <div>Item Description</div>
+            <div>Favorites</div>
+            <div>Item Location</div>
+            <div style="text-align:right">Max Bid</div>
+            <div style="text-align:right">Opens At</div>
+          </div>
+          <sc-for list="{{ upcomingGroups }}" as="g" hint-placeholder-count="1">
+            <sc-if value="{{ g.showHeading }}" hint-placeholder-val="">
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#eef1f3;border-bottom:1px solid #e3e7ea">
+                <span style="font:700 10.5px 'Inter',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#39424c">{{ g.cat }}</span>
+                <span style="font:600 10px 'IBM Plex Mono',monospace;color:#8a929b">{{ g.count }}</span>
+              </div>
+            </sc-if>
+            <sc-for list="{{ g.rows }}" as="u" hint-placeholder-count="10">
+              <div onClick="{{ u.onOpen }}" style="display:grid;grid-template-columns:118px 92px 1fr 84px 170px 96px 96px;gap:14px;padding:10px 14px;align-items:center;border-bottom:1px solid #eef1f3;cursor:pointer;{{ u.rowStyle }}" style-hover="background:#f7f9fb">
+                <div style="font:600 12.5px 'IBM Plex Mono',monospace;color:#39424c">{{ u.auctionTime }}</div>
+                <div style="font:600 11.5px 'IBM Plex Mono',monospace;color:#8a929b">{{ u.itemNo }}</div>
+                <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font:600 13px 'Inter',sans-serif;color:#11181f">{{ u.desc }}</span> <span style="font-size:12px;color:#8a929b">· {{ u.sub }}</span></div>
+                <div><button onClick="{{ u.onFav }}" style="background:none;border:none;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;{{ u.favStyle }};display:flex;align-items:center;justify-content:center" style-hover="color:#d9a514"><sc-if value="{{ u.favorited }}" hint-placeholder-val=""><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></sc-if><sc-if value="{{ u.favUnwatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"></path></svg></sc-if></button></div>
+                <div style="font-size:12px;color:#626b75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.loc }}</div>
+                <div style="text-align:right;font:600 12.5px 'IBM Plex Mono',monospace;{{ u.maxStyle }}">{{ u.maxLabel }}</div>
+                <div style="text-align:right;font:600 12.5px 'IBM Plex Mono',monospace;color:#11181f">{{ u.openBidLabel }}</div>
+              </div>
+            </sc-for>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    </sc-if>
+    <sc-if value="{{ soldMode }}" hint-placeholder-val="">
+      <div style="margin-bottom:22px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:13px">
+          <span style="width:8px;height:8px;border-radius:2px;background:#1f8a4c"></span>
+          <div style="font:700 16px 'Inter',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#11181f">Sold Lots</div>
+          <div style="font-size:11px;color:#8a929b">Closed results to date</div>
+          <div style="flex:1"></div>
+          <div style="font:600 11px 'IBM Plex Mono',monospace;color:#8a929b">{{ soldCount }}</div>
+        </div>
+        <sc-if value="{{ hasSold }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;gap:11px;grid-template-columns:repeat(auto-fill,minmax(208px,1fr))">
+            <sc-for list="{{ soldCards }}" as="w" hint-placeholder-count="8">
+              <div onClick="{{ w.onOpen }}" style="background:#fff;border:1px solid #e3e7ea;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer" style-hover="box-shadow:0 3px 12px rgba(17,24,31,.1)">
+                <div style="position:relative;height:128px;{{ w.imgStyle }}">
+                  <div style="position:absolute;inset:0;background:rgba(31,138,76,.14)"></div>
+                  <div style="position:absolute;top:8px;left:8px"><span style="background:rgba(255,255,255,.92);color:#39424c;font:600 10px 'IBM Plex Mono',monospace;padding:3px 6px;border-radius:5px">{{ w.lotNo }}</span></div>
+                  <div style="position:absolute;top:8px;right:8px;background:#1f8a4c;color:#fff;font:800 10px 'Inter',sans-serif;letter-spacing:.08em;padding:4px 9px;border-radius:5px">SOLD</div>
+                  <div style="position:absolute;bottom:9px;left:9px;font:500 9px 'IBM Plex Mono',monospace;color:#8a929b;letter-spacing:.1em">{{ w.imgLabel }}</div>
+                </div>
+                <div style="padding:10px 11px 11px;display:flex;flex-direction:column;gap:6px;flex:1">
+                  <div style="font:600 13.5px/1.25 'Inter',sans-serif;color:#11181f;min-height:33px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ w.title }}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+                    <div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ w.tags }}" as="t" hint-placeholder-count="2"><span style="font:600 9.5px 'Inter',sans-serif;letter-spacing:.02em;padding:2px 6px;border-radius:4px;background:rgba(17,24,31,.07);color:#39424c;white-space:nowrap">{{ t }}</span></sc-for></div>
+                    <span style="font-weight:600;color:#39424c;font-size:11px;flex:none;white-space:nowrap">{{ w.st }}</span>
+                  </div>
+                  <div style="margin-top:auto;padding-top:4px;display:flex;justify-content:space-between;align-items:flex-end">
+                    <div><div style="font:700 9px 'Inter',sans-serif;letter-spacing:.07em;color:#1f8a4c">SOLD FOR</div><div style="font:700 17px 'IBM Plex Mono',monospace;color:#11181f">{{ w.soldLabel }}</div></div>
+                    <div style="text-align:right"><div style="font-size:10.5px;color:#626b75">{{ w.bidsLabel }}</div><div style="font-size:10.5px;color:#8a929b">{{ w.agoLabel }}</div></div>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noSold }}" hint-placeholder-val="">
+          <div style="padding:14px 4px;font-size:12.5px;color:#8a929b">No sold lots match your filters yet.</div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ sel }}" hint-placeholder-val="">
+      <div style="flex:none;width:min(440px,44%);align-self:stretch;background:#fff;border-left:1px solid #e3e7ea;box-shadow:-10px 0 24px rgba(0,0,0,.07);animation:ulbFade .2s ease;display:flex;flex-direction:column;min-height:0">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e3e7ea;flex:none">
+          <span style="background:#11181f;color:#fff;font:600 11px 'IBM Plex Mono',monospace;padding:3px 8px;border-radius:5px">{{ sel.lotNo }}</span>
+          <span style="font-size:12px;color:#626b75">Located in {{ sel.st }}</span>
+          <button onClick="{{ onCloseDrawer }}" style="margin-left:auto;width:32px;height:32px;border-radius:50%;border:none;background:#f0f2f4;cursor:pointer;color:#39424c;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path></svg></button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:16px">
+          <div style="height:210px;border-radius:10px;position:relative;{{ sel.imgMain }}">
+            <button onClick="{{ sel.onWatch }}" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(17,24,31,.78);cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;{{ sel.watchStyle }};display:flex;align-items:center;justify-content:center"><sc-if value="{{ sel.watched }}" hint-placeholder-val=""><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"></path></svg></sc-if><sc-if value="{{ sel.unwatched }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"></path></svg></sc-if></button>
+            <div style="position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.95);padding:4px 10px;border-radius:6px;display:flex;align-items:center;gap:6px">
+              <sc-if value="{{ sel.isLive }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ sel.urgent }}" hint-placeholder-val=""><span style="width:6px;height:6px;border-radius:50%;background:#cf3b2e;animation:ulbPulse 1s infinite"></span></sc-if>
+              <span style="font:600 15px 'IBM Plex Mono',monospace;{{ sel.timeStyle }}">{{ sel.timeLabel }}</span>
+              </sc-if>
+              <sc-if value="{{ sel.isSold }}" hint-placeholder-val=""><span style="font:800 12px 'Inter',sans-serif;letter-spacing:.08em;color:#1f8a4c">SOLD</span></sc-if>
+            </div>
+            <div style="position:absolute;bottom:12px;right:12px;font:500 9px 'IBM Plex Mono',monospace;color:#8a929b;letter-spacing:.1em">{{ sel.imgLabel }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">
+            <sc-for list="{{ sel.images }}" as="im" hint-placeholder-count="4">
+              <div style="height:52px;border-radius:6px;{{ im }}"></div>
+            </sc-for>
+          </div>
+          <h2 style="font:700 20px 'Inter',sans-serif;margin:16px 0 4px">{{ sel.title }}</h2>
+          <div style="font-size:13px;color:#626b75;margin-bottom:14px">{{ sel.sub }} · {{ sel.cond }}</div>
+          <sc-if value="{{ sel.showBadge }}" hint-placeholder-val=""><span style="display:inline-block;font:700 11px 'Inter',sans-serif;letter-spacing:.06em;padding:4px 11px;border-radius:6px;margin-bottom:14px;{{ sel.badgeStyle }}">{{ sel.badgeText }}</span></sc-if>
+          <sc-if value="{{ sel.isLive }}" hint-placeholder-val="{{ true }}">
+          <div style="border:1px solid #e3e7ea;border-radius:10px;padding:14px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end">
+              <div><div style="font-size:10.5px;color:#626b75;letter-spacing:.04em">CURRENT HIGH BID</div><div style="display:inline-block;font:700 26px 'IBM Plex Mono',monospace;--bidc:#11181f;{{ sel.bidAnim }}">{{ sel.bidLabel }}</div></div>
+              <sc-if value="{{ sel.hasMax }}" hint-placeholder-val=""><div><div style="font-size:10.5px;color:#8a929b;letter-spacing:.04em">MAX BID</div><div style="font:700 26px 'IBM Plex Mono',monospace;color:#8a929b">{{ sel.maxBidLabel }}</div></div></sc-if>
+              <div style="text-align:right"><div style="font-size:11px;color:#626b75">{{ sel.bidsLabel }}</div><div style="font:600 15px 'IBM Plex Mono',monospace;{{ sel.timeStyle }}">{{ sel.timeLabel }}</div></div>
+            </div>
+            <button onClick="{{ sel.onBid }}" disabled="{{ bidOff }}" style="margin-top:12px;width:100%;background:#F96C00;color:#fff;border:none;padding:12px;border-radius:8px;font:700 15px 'Inter',sans-serif;cursor:pointer" style-hover="background:#cc5800">{{ sel.nextLabel }}</button>
+          </div>
+          </sc-if>
+          <sc-if value="{{ sel.isSold }}" hint-placeholder-val="">
+          <div style="border:1px solid #cfe9d6;border-radius:10px;padding:14px;margin-bottom:16px;background:#f6fbf7">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end">
+              <div><div style="font:700 10.5px 'Inter',sans-serif;color:#1f8a4c;letter-spacing:.06em">WINNING BID</div><div style="font:700 26px 'IBM Plex Mono',monospace;color:#11181f">{{ sel.soldPriceLabel }}</div></div>
+              <div style="text-align:right"><div style="font-size:11px;color:#626b75">{{ sel.soldBidsLabel }}</div><div style="font-size:11px;color:#8a929b">{{ sel.soldAgoLabel }}</div></div>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;gap:8px;background:#eef7f0;border:1px solid #cfe9d6;border-radius:8px;padding:10px 12px">
+              <span style="flex:none;width:18px;height:18px;border-radius:50%;background:#1f8a4c;color:#fff;font:800 11px 'Inter',sans-serif;display:flex;align-items:center;justify-content:center">✓</span>
+              <span style="font:600 12.5px 'Inter',sans-serif;color:#1f6a3c">This lot has sold. Bidding is closed.</span>
+            </div>
+          </div>
+          </sc-if>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#e3e7ea;border:1px solid #e3e7ea;border-radius:8px;overflow:hidden;margin-bottom:18px">
+            <div style="background:#fff;padding:10px 12px"><div style="font-size:10px;color:#8a929b;letter-spacing:.05em;text-transform:uppercase">{{ sel.meterTitle }}</div><div style="font:600 14px 'IBM Plex Mono',monospace;margin-top:2px">{{ sel.meterLabel }}</div></div>
+            <div style="background:#fff;padding:10px 12px"><div style="font-size:10px;color:#8a929b;letter-spacing:.05em;text-transform:uppercase">VIN / Serial</div><div style="font:600 14px 'IBM Plex Mono',monospace;margin-top:2px">{{ sel.vin }}</div></div>
+            <div style="background:#fff;padding:10px 12px"><div style="font-size:10px;color:#8a929b;letter-spacing:.05em;text-transform:uppercase">Condition</div><div style="font:600 13px 'Inter',sans-serif;margin-top:3px">{{ sel.cond }}</div></div>
+            <div style="background:#fff;padding:10px 12px"><div style="font-size:10px;color:#8a929b;letter-spacing:.05em;text-transform:uppercase">Location</div><div style="font:600 13px 'Inter',sans-serif;margin-top:3px">{{ sel.city }}, {{ sel.st }} USA</div></div>
+          </div>
+          <sc-if value="{{ sel.hasNotes }}" hint-placeholder-val="">
+            <h3 style="font:700 13px 'Inter',sans-serif;margin:0 0 8px;letter-spacing:.02em">Notes</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
+              <sc-for list="{{ sel.notes }}" as="n" hint-placeholder-count="2">
+                <div style="display:flex;gap:9px;align-items:flex-start;background:#fff7ed;border:1px solid #fcd9b6;border-radius:8px;padding:9px 11px">
+                  <span style="font-size:12.5px;line-height:1.45;color:#39424c">{{ n }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <h3 style="font:700 13px 'Inter',sans-serif;margin:0 0 6px;letter-spacing:.02em">Description</h3>
+          <p style="font-size:13.5px;line-height:1.55;color:#39424c;margin:0 0 16px">{{ sel.desc }}</p>
+        </div>
+        <div style="flex:none;padding:14px 16px;border-top:1px solid #e3e7ea;background:#fff">
+          <a href="{{ sel.detailHref }}" style="display:flex;align-items:center;justify-content:center;padding:11px;border:1px solid #F96C00;color:#F96C00;border-radius:8px;font:700 13.5px 'Inter',sans-serif;text-decoration:none" style-hover="background:#f0f5fb">View full item details</a>
+        </div>
+      </div>
+  </sc-if>
+  </div>
+
+  <sc-if value="{{ bidModal }}" hint-placeholder-val="">
+    <div onClick="{{ bidModal.onClose }}" style="position:fixed;inset:0;background:rgba(17,24,31,.55);z-index:60;display:flex;align-items:center;justify-content:center;animation:ulbFade .15s ease">
+      <div onClick="{{ stopClick }}" style="width:540px;max-width:94vw;background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.32);padding:30px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h2 style="font:700 23px 'Inter',sans-serif;margin:0;color:#11181f">Place bid</h2>
+          <button onClick="{{ bidModal.onClose }}" style="width:34px;height:34px;border-radius:50%;border:none;background:#f0f2f4;cursor:pointer;color:#39424c;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path></svg></button>
+        </div>
+<sc-if value="{{ bidModal.placed }}" hint-placeholder-val="">
+          <div style="margin:0 -30px 20px;display:flex;align-items:center;gap:10px;padding:13px 30px;{{ bidModal.statusStyle }}">
+            <span style="flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:#fff"><sc-if value="{{ bidModal.markCheck }}" hint-placeholder-val=""><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg></sc-if><sc-if value="{{ bidModal.markX }}" hint-placeholder-val=""><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></sc-if><sc-if value="{{ bidModal.markWarning }}" hint-placeholder-val=""><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" style="display:block;flex:none"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"></path></svg></sc-if></span>
+            <span style="font:700 14px 'Inter',sans-serif;color:#fff">{{ bidModal.statusText }}</span>
+          </div>
+        </sc-if>
+        <div style="font-size:13px;color:#8a929b;margin-bottom:4px;display:flex;align-items:center;gap:8px"><span>{{ bidModal.lotNo }} · {{ bidModal.title }}</span><sc-if value="{{ bidModal.sold }}" hint-placeholder-val=""><span style="background:#39424c;color:#fff;font:800 9px 'Inter',sans-serif;letter-spacing:.08em;padding:2px 6px;border-radius:4px;flex:none">SOLD</span></sc-if></div>
+        <div style="margin-bottom:22px">
+          <span style="display:inline-block;font:700 19px 'Inter',sans-serif;color:#11181f;--bidc:#11181f;{{ bidModal.bidAnim }}">{{ bidModal.currentBidLabel }}</span> <span style="font:700 19px 'Inter',sans-serif;color:#11181f">{{ bidModal.currentBidSuffix }}</span>
+          <div style="font-size:15px;color:#8a929b;margin-top:4px">{{ bidModal.bidsLabel }} · <span style="{{ bidModal.timeStyle }}">{{ bidModal.timeLabel }}{{ bidModal.timeSuffix }}</span></div>
+        </div>
+                <sc-if value="{{ bidModal.showQuickBids }}" hint-placeholder-val="{{ true }}">
+        <div style="font:600 11px 'Inter',sans-serif;letter-spacing:.05em;text-transform:uppercase;margin-bottom:9px;{{ bidModal.headingStyle }}">Quick bid</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px">
+          <sc-for list="{{ bidModal.quickBids }}" as="q" hint-placeholder-count="3">
+            <button onClick="{{ q.onClick }}" disabled="{{ q.disabled }}" style="border:none;{{ q.style }};border-radius:9px;padding:15px 6px;font:700 16px 'IBM Plex Mono',monospace;cursor:pointer" style-hover="{{ q.hoverStyle }}">{{ q.label }}</button>
+          </sc-for>
+        </div>
+        </sc-if>
+        <div style="font:600 11px 'Inter',sans-serif;letter-spacing:.05em;text-transform:uppercase;margin-bottom:9px;{{ bidModal.headingStyle }}">{{ bidModal.maxBidLabel }}</div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1;min-width:0;display:flex;align-items:center;border:1px solid #d9dee3;border-radius:9px;padding:0 14px;background:#fff">
+            <span style="font:600 15px 'IBM Plex Mono',monospace;color:#8a929b">$</span>
+            <input type="text" inputMode="numeric" value="{{ bidModal.maxBidValue }}" onChange="{{ bidModal.onMaxBidChange }}" disabled="{{ bidModal.sold }}" placeholder="{{ bidModal.maxBidPlaceholder }}" ref="{{ maxInputRef }}" style="flex:1;min-width:0;border:none;outline:none;padding:13px 6px;font:600 15px 'IBM Plex Mono',monospace;color:#11181f;background:transparent;{{ bidModal.inputOpacityStyle }}" />
+          </div>
+          <button onClick="{{ bidModal.onSubmitMaxBid }}" disabled="{{ bidModal.maxBidDisabled }}" style="flex:none;border:none;padding:13px 18px;border-radius:9px;font:700 15px 'Inter',sans-serif;white-space:nowrap;{{ bidModal.maxBtnStyle }}">{{ bidModal.maxBtnLabel }}</button>
+        </div>
+        <sc-if value="{{ bidModal.belowMin }}" hint-placeholder-val="">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cf3b2e;margin-top:8px;font-weight:600"><span>&#9888;</span>Minimum bid is {{ bidModal.minBidLabel }}</div>
+        </sc-if>
+        <sc-if value="{{ bidModal.belowMinOff }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:12px;color:#8a929b;margin-top:8px">{{ bidModal.minHintText }}</div>
+        </sc-if>
+        <div style="font-size:11.5px;color:#8a929b;margin-top:14px;line-height:1.5;border-top:1px solid #eef1f3;padding-top:14px">By clicking Bid, you are committing to buy this item if you are the winning bidder.</div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;},&quot;lotCount&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:20,&quot;min&quot;:6,&quot;max&quot;:48,&quot;tsType&quot;:&quot;number&quot;},&quot;simSpeed&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0.25,&quot;max&quot;:4,&quot;step&quot;:0.25,&quot;tsType&quot;:&quot;number&quot;},&quot;botActivity&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:0.5,&quot;min&quot;:0,&quot;max&quot;:1,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;},&quot;cardOrder&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;stable&quot;,&quot;ending&quot;],&quot;default&quot;:&quot;stable&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;blockOrder&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;newest-top&quot;,&quot;newest-bottom&quot;],&quot;default&quot;:&quot;newest-bottom&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { lots: [], upcoming: [], view:'card', variant:'classic', selCats:[], catOpen:false, selLocs:[], locOpen:false, dynamicSort:true, soundOn:true, prefsOpen:false, query:'', mode:'active', soldLog:[], biddingOn:true, watchOnly:false, watch:{}, sel:null, bidModal:null, modalMaxBid:'', modalMaxBidChecked:'', bidModalPlaced:false, t:0 };
+
+  CATALOG = [
+    {mk:'Caterpillar',md:'320',ty:'Hydraulic Excavator',cat:'Excavators',u:'hr',lo:55000,hi:185000,h:40,img:'uploads/daf974c7-7582-4c75-9896-3e372c4de594-medrb.jpg'},
+    {mk:'Komatsu',md:'PC210LC-11',ty:'Hydraulic Excavator',cat:'Excavators',u:'hr',lo:48000,hi:165000,h:48,img:'uploads/aa69a252-4918-47d0-99c4-a2af57aac11a-medrb.jpg'},
+    {mk:'Hitachi',md:'ZX350LC-6',ty:'Hydraulic Excavator',cat:'Excavators',u:'hr',lo:60000,hi:175000,h:32,img:'uploads/da67dcea-76d9-4b4d-a536-9b3233f51f94-medrb.jpg'},
+    {mk:'John Deere',md:'850K',ty:'Crawler Dozer',cat:'Dozers',u:'hr',lo:90000,hi:240000,h:95,img:'uploads/833d8b00-88e7-43e7-827d-5f61831a0cad-medrb.jpg'},
+    {mk:'Caterpillar',md:'D6T',ty:'Crawler Dozer',cat:'Dozers',u:'hr',lo:110000,hi:265000,h:90,img:'uploads/64ba3f5b-1be9-427e-8968-d94da80cdb4a-medrb.jpg'},
+    {mk:'Volvo',md:'L120H',ty:'Wheel Loader',cat:'Loaders',u:'hr',lo:70000,hi:195000,h:210,img:'uploads/f6365875-91ab-406e-bebd-b67d86954c98-medrb.jpg'},
+    {mk:'Caterpillar',md:'950M',ty:'Wheel Loader',cat:'Loaders',u:'hr',lo:85000,hi:210000,h:40,img:'uploads/d249037c-2f98-4c76-9018-1aaed37413dd-medrb.jpg'},
+    {mk:'Komatsu',md:'WA320-8',ty:'Wheel Loader',cat:'Loaders',u:'hr',lo:72000,hi:185000,h:48,img:'uploads/bb39d567-f178-48a0-9df3-3bfcbf7566a9-medrb.jpg'},
+    {mk:'Case',md:'580 Super N',ty:'Backhoe Loader',cat:'Backhoes',u:'hr',lo:32000,hi:92000,h:25,img:'uploads/5d62b89d-c0ae-426a-b60b-693e2b0c2b52-medrb.jpg'},
+    {mk:'Bobcat',md:'S650',ty:'Skid Steer Loader',cat:'Skid Steers',u:'hr',lo:18000,hi:52000,h:55,img:'uploads/5a13539f-9b21-48a3-8f0c-f70029a47bca-medrb.jpg'},
+    {mk:'Caterpillar',md:'259D3',ty:'Compact Track Loader',cat:'Skid Steers',u:'hr',lo:30000,hi:68000,h:40,img:'uploads/cb6196dc-873e-4061-bbd1-06b0b08dee0b-medrb.jpg'},
+    {mk:'Genie',md:'S-65 XC',ty:'Telescopic Boom Lift',cat:'Aerial',u:'hr',lo:28000,hi:78000,h:60,img:'uploads/70e2e5db-2197-4aa2-879e-86633215bca1-medrb.jpg'},
+    {mk:'JLG',md:'1255',ty:'Telehandler',cat:'Telehandlers',u:'hr',lo:45000,hi:120000,h:50,img:'uploads/ccaf4ae2-fab3-425d-a356-ac16aa821217-medrb.jpg'},
+    {mk:'Peterbilt',md:'567',ty:'Tri-Axle Dump Truck',cat:'Trucks',u:'mi',lo:48000,hi:135000,h:215,img:'uploads/874e07a3-7207-4722-9b63-26bf5ce7eecf-medrb.jpg'},
+    {mk:'Kenworth',md:'T880',ty:'Tri-Axle Dump Truck',cat:'Trucks',u:'mi',lo:42000,hi:118000,h:220,img:'uploads/574d9be1-0bc7-4cd6-8881-36761d24ed69-medrb.jpg'},
+    {mk:'Volvo',md:'A40G',ty:'Articulated Dump Truck',cat:'Artic. Trucks',u:'hr',lo:90000,hi:285000,h:45,img:'uploads/57d48aa6-345a-4a7e-b619-15852714593a-medrb.jpg'},
+    {mk:'Komatsu',md:'HM400-5',ty:'Articulated Dump Truck',cat:'Artic. Trucks',u:'hr',lo:85000,hi:265000,h:48,img:'uploads/ff2dcf0b-26bb-4235-91cc-7775698f532d-medrb.jpg'},
+    {mk:'John Deere',md:'8R 340',ty:'Row-Crop Tractor',cat:'Tractors',u:'hr',lo:180000,hi:385000,h:120,img:'uploads/5a403f7b-9b7d-41bf-bdea-48abff204de3-medrb.jpg'},
+    {mk:'Case IH',md:'Steiger 420',ty:'4WD Articulated Tractor',cat:'Tractors',u:'hr',lo:150000,hi:340000,h:8,img:'uploads/b08cb285-2bbc-43e5-9790-06ba49f3d700-medrb.jpg'},
+    {mk:'CLAAS',md:'Jaguar 980',ty:'Forage Harvester',cat:'Harvesters',u:'hr',lo:210000,hi:445000,h:75,img:'uploads/2140432a-19e4-44e7-b48b-dc9e6060b244-medrb.jpg'},
+    {mk:'John Deere',md:'S780',ty:'Combine Harvester',cat:'Harvesters',u:'hr',lo:230000,hi:470000,h:120,img:'uploads/dc110447-3224-4a33-8760-24662d4e9418-medrb.jpg'},
+    {mk:'Krone',md:'BiG X 780',ty:'Forage Harvester',cat:'Harvesters',u:'hr',lo:240000,hi:495000,h:50,img:'uploads/1e385ac8-3ceb-46ae-b276-5590d5492d18-medrb.jpg'},
+    {mk:'Apache',md:'AS1240',ty:'Self-Propelled Sprayer',cat:'Sprayers',u:'hr',lo:95000,hi:235000,h:8,img:'uploads/bf602162-c79b-415e-ba48-07c32479c913-medrb.jpg'},
+    {mk:'Yanmar',md:'TL100VS',ty:'Compact Track Loader',cat:'Skid Steers',u:'hr',lo:42000,hi:96000,h:8,img:'uploads/6e488ca7-17e8-4800-8542-883d02b0a62c-medrb.jpg'},
+    {mk:'Peterbilt',md:'567',ty:'Sleeper Truck Tractor',cat:'Trucks',u:'mi',lo:75000,hi:185000,h:210,img:'uploads/Screenshot 2026-05-28 at 3.09.35 PM.png'}
+  ];
+  STATES = ['TX','CA','FL','GA','OH','PA','IL','AZ','NC','WA','CO','NV','TN','IN','MO','SC','KY','AL','OR','MN'];
+  CITIES = {TX:'Houston',CA:'Sacramento',FL:'Orlando',GA:'Atlanta',OH:'Columbus',PA:'Pittsburgh',IL:'Chicago',AZ:'Phoenix',NC:'Charlotte',WA:'Spokane',CO:'Denver',NV:'Las Vegas',TN:'Nashville',IN:'Indianapolis',MO:'St Louis',SC:'Columbia',KY:'Louisville',AL:'Birmingham',OR:'Portland',MN:'Minneapolis'};
+  TAGS = ['Low Hours','Needs Title','Like New','Runs & Drives','One Owner','No Reserve','As-Is Where-Is','New Tires','Fleet Maintained','Recent Service','Cold A/C','Clean Title'];
+  NOTES = ['Total mileage unknown. Odometer discrepancy.','Runs and operates; hydraulics fully functional.','Cold A/C confirmed at inspection.','Minor hydraulic seep at boom cylinder.','Title in transit — allow 2–3 weeks.','New batteries; fresh service prior to sale.','Check-engine light intermittent; cause undiagnosed.','Undercarriage measured ~70% remaining.','Sold on bill of sale only — no title.','Tier 4 Final emissions; DEF system intact.','Telematics + backup camera included.','Recent DOT inspection on file.'];
+  makeNotes(e){
+    const pool=[...this.NOTES]; const out=[];
+    if(Math.random()<0.42){ const yy=26+Math.floor(this.rnd(0,3)); const mo=1+Math.floor(this.rnd(0,12)); const dd=1+Math.floor(this.rnd(0,28)); const lim=[1000,1500,2000,3000][Math.floor(this.rnd(0,4))]; out.push(e.mk+' factory warranty through '+mo+'-'+dd+'-'+yy+' or '+lim.toLocaleString('en-US')+(e.u==='mi'?' miles.':' hours.')); }
+    const n = Math.random()<0.28?0:(Math.random()<0.6?1:2);
+    for(let i=0;i<n && pool.length;i++){ out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+    return out;
+  }
+  tagsFor(){ const p=[...this.TAGS]; const n=Math.random()<0.35?1:2; const out=[]; for(let i=0;i<n;i++){ out.push(p.splice(Math.floor(Math.random()*p.length),1)[0]); } return out; }
+  agoLabel(ts){ const m=Math.floor((Date.now()-(ts||Date.now()))/60000); return m<1?'just now':(m<60?m+'m ago':Math.floor(m/60)+'h ago'); }
+  nextId = 1; group = 1; groupClock = 0; nextUpcomingBlock = 1;
+
+  componentDidMount(){
+    let prefs={}; try{ const raw=localStorage.getItem('ulbPrefs'); if(raw) prefs=JSON.parse(raw); }catch(e){}
+    this.setState({ biddingOn: prefs.biddingOn!==false, dynamicSort: prefs.dynamicSort!==false, soundOn: prefs.soundOn!==false });
+     this.seed(); this.iv = setInterval(()=>this.loop(), 1000); }
+  componentWillUnmount(){ clearInterval(this.iv); }
+  savePrefs(patch){
+    const p = { biddingOn:this.state.biddingOn!==false, dynamicSort:this.state.dynamicSort!==false, soundOn:this.state.soundOn!==false, ...patch };
+    try{ localStorage.setItem('ulbPrefs', JSON.stringify(p)); }catch(e){}
+  }
+  toggleBidding(){ this.setState(s=>{ const v = s.biddingOn===false; this.savePrefs({biddingOn:v}); return {biddingOn:v}; }); }
+  toggleDynamicSort(){ this.setState(s=>{ const v = !(s.dynamicSort!==false); this.savePrefs({dynamicSort:v}); return {dynamicSort:v}; }); }
+  toggleSound(){ this.setState(s=>{ const v = !(s.soundOn!==false); this.savePrefs({soundOn:v}); return {soundOn:v}; }); }
+  componentDidUpdate(p){ if(p.lotCount !== this.props.lotCount) this.seed(); }
+
+  rnd(a,b){ return a + Math.random()*(b-a); }
+  pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  inc(b){ if(b<1000) return 100; if(b<5000) return 250; if(b<25000) return 500; if(b<100000) return 1000; return 2500; }
+  sn(){ const c='ABCDEFGHJKLMNPRSTUVWXYZ0123456789'; let s=''; for(let i=0;i<7;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+
+  makeLot(stagger, group, openedAt){
+    const e = this.pick(this.CATALOG);
+    const yr = Math.floor(this.rnd(2012,2023));
+    let b = this.rnd(e.lo,e.hi); const st = this.inc(b); b = Math.round(b/st)*st;
+    const obStep = this.inc(e.lo); const openBid = Math.max(obStep, Math.round(e.lo*this.rnd(0.3,0.55)/obStep)*obStep);
+    const meter = e.u==='mi' ? Math.round(this.rnd(60,280))*1000 : Math.round(this.rnd(1.2,13)*1000);
+    const nb = Math.random()<0.22 ? 0 : Math.floor(this.rnd(1,18));
+    const mx = Math.random()<0.35 ? Math.round((openBid*this.rnd(1.4,3.2))/obStep)*obStep : null;
+    return { id:this.nextId++, group:this.group, mk:e.mk, md:e.md, ty:e.ty, cat:e.cat, hue:e.h, unit:e.u, img:e.img||null,
+      st:(u=>u)(this._us=this.pick(this.STATES)), city:this.CITIES[this._us], yr, bid:b, bids:nb, meter, openBid, maxBid:mx, vin:e.cat.slice(0,3).toUpperCase()+'0'+this.sn(),
+      group: group ?? this.group, openedAt: openedAt ?? Date.now(),
+      secs: stagger ? this.rnd(15,60) : 60, mine:false, userBid:false, flash:null, fl:0, bidFlash:0,
+      cond:this.pick(['Excellent','Good \u2013 well maintained','Used \u2013 normal wear','Fair \u2013 runs strong']), tags:[meter.toLocaleString('en-US')+' '+(e.u==='mi'?'mi':'hrs'), this.CITIES[this._us]+', '+this._us], notes:this.makeNotes(e) };
+  }
+  seed(){
+    const n = Math.max(8, this.props.lotCount ?? 24);
+    this.nextId=1; this.groupClock=0;
+    const nBlocks = Math.ceil(n/7);
+    const now = Date.now();
+    const lots=[]; let g=0;
+    for(let bi=0; bi<nBlocks; bi++){
+      g = bi+1;
+      const openedAt = now - (nBlocks-1-bi)*60000;
+      const count = Math.min(7, n - bi*7);
+      for(let i=0;i<count;i++) lots.push(this.makeLot(true, g, openedAt));
+    }
+    this.group = g;
+    this.nextUpcomingBlock = g+1;
+    const upcoming=[];
+    while(upcoming.length<40){ const blk=this.nextUpcomingBlock++; for(let i=0;i<7;i++) upcoming.push(this.makeLot(false, blk, null)); }
+    const soldLog=[];
+    for(let i=0;i<22;i++){ const sl=this.makeLot(true,0,now); sl.soldPrice=sl.bid; sl.soldBids=Math.max(1, sl.bids || Math.round(this.rnd(2,16))); sl.soldAt=now-(i+1)*(40000+Math.round(this.rnd(0,40000))); soldLog.push(sl); }
+    this.setState({ lots, upcoming, soldLog, sel:null });
+  }
+  loop(){
+    const sp = this.props.simSpeed ?? 1, ba = this.props.botActivity ?? 0.5;
+    let lots = this.state.lots.map(l=>({...l}));
+    const blockActive = {};
+    lots.forEach(l=>{ if(!l.flash) blockActive[l.group]=(blockActive[l.group]||0)+1; });
+    this.groupClock += sp;
+    const newlyWon = [];
+    lots.forEach(l=>{
+      if(l.flash){ l.fl -= sp; return; }
+      l.secs -= sp;
+      if(l.secs>0){ const thin = (blockActive[l.group]||0)<=2 ? 0.3 : 1; const ch = ba*0.045*(l.secs<20?3:1)*thin; if(Math.random()<ch){ l.bid += this.inc(l.bid); l.bids += 1; l.secs = 60; l.mine = !!(l.maxBid && l.bid <= l.maxBid); l.bidFlash=(l.bidFlash||0)+1; } }
+      if(l.secs<=0){ if(l.bids>0){ l.flash='sold'; l.fl=3; if(l.mine || (l.maxBid!=null && l.bid<=l.maxBid)) newlyWon.push(l); } else { l.flash='passed'; l.fl=2.2; } }
+    });
+    if(newlyWon.length && this.state.soundOn!==false){ try{ new Audio('uploads/freesound_community-goodresult-82807.mp3').play(); }catch(e){} }
+    const justSold = lots.filter(l=> l.flash==='sold' && l.fl<=0);
+    lots = lots.filter(l=> !(l.flash && l.fl<=0));
+    let upcoming = this.state.upcoming;
+    if(this.groupClock>=60 && lots.length<72){
+      this.groupClock-=60; this.group+=1;
+      const openedAt = Date.now();
+      upcoming = upcoming.slice();
+      let promo = upcoming.filter(u=>u.group===this.group);
+      upcoming = upcoming.filter(u=>u.group!==this.group);
+      if(promo.length===0){ promo=[]; for(let i=0;i<7;i++) promo.push(this.makeLot(false, this.group, openedAt)); }
+      promo.forEach(u=>{ u.openedAt=openedAt; u.secs=60; lots.push(u); });
+      while(upcoming.length<32){ const blk=this.nextUpcomingBlock++; for(let i=0;i<7;i++) upcoming.push(this.makeLot(false, blk, null)); }
+    }
+    let soldLog = this.state.soldLog || [];
+    if(justSold.length){ const add=justSold.map(l=>({...l, soldPrice:l.bid, soldBids:l.bids, soldAt:Date.now()})).reverse(); soldLog=[...add, ...soldLog].slice(0,400); }
+    this.setState({ lots, upcoming, soldLog, t:this.state.t+1 });
+  }
+  placeBid(id){ if(this.state.biddingOn===false) return; this.setState(s=>({ lots:s.lots.map(l=> (l.id===id && !l.flash) ? {...l, bid:l.bid+this.inc(l.bid), bids:l.bids+1, secs:60, mine:true, userBid:true, bidFlash:(l.bidFlash||0)+1} : l) })); }
+  placeMaxBid(id, amount){
+    if(this.state.biddingOn===false) return;
+    this.setState(s=>{
+      if(s.lots.some(l=>l.id===id && !l.flash)){
+        return { lots:s.lots.map(l=>{ if(l.id!==id || l.flash) return l; const min=l.bid+this.inc(l.bid); if(amount<min) return l; return {...l, bid:min, bids:l.bids+1, secs:60, mine:true, userBid:true, maxBid:amount, bidFlash:(l.bidFlash||0)+1}; }) };
+      }
+      return { upcoming:s.upcoming.map(u=> u.id===id ? {...u, maxBid:amount, userBid:true} : u) };
+    });
+  }
+  placeBidAmount(id, amount){
+    if(this.state.biddingOn===false) return;
+    this.setState(s=>{
+      if(s.lots.some(l=>l.id===id && !l.flash)){
+        return { lots:s.lots.map(l=> (l.id===id && !l.flash) ? {...l, bid:amount, bids:l.bids+1, secs:60, mine:true, userBid:true, bidFlash:(l.bidFlash||0)+1} : l) };
+      }
+      return { upcoming:s.upcoming.map(u=> u.id===id ? {...u, bid:amount, bids:u.bids+1, mine:true, userBid:true} : u) };
+    });
+  }
+  openBidModal(id){ clearTimeout(this._maxBidDebounce); this.setState({bidModal:id, modalMaxBid:'', modalMaxBidChecked:'', bidModalPlaced:false}); }
+  closeBidModal(){ clearTimeout(this._maxBidDebounce); this.setState({bidModal:null, modalMaxBid:'', modalMaxBidChecked:'', bidModalPlaced:false}); }
+  onModalMaxBidChange(e){ const v=e.target.value.replace(/[^0-9]/g,''); this.setState({modalMaxBid:v}); clearTimeout(this._maxBidDebounce); this._maxBidDebounce=setTimeout(()=>this.setState({modalMaxBidChecked:v}), 700); }
+  confirmQuickBid(amount){ if(this.state.bidModal==null) return; this.placeBidAmount(this.state.bidModal, amount); this.setState({bidModalPlaced:true}); }
+  confirmMaxBid(){ const id=this.state.bidModal; if(id==null) return; const v=+(''+(this.state.modalMaxBid||'')).replace(/[^0-9]/g,''); if(!v) return; this.placeMaxBid(id, v); this.setState({bidModalPlaced:true, modalMaxBid:'', modalMaxBidChecked:''}); }
+  toggleWatch(id){ this.setState(s=>{ const w={...s.watch}; w[id]=!w[id]; return { watch:w }; }); }
+
+  renderVals(){
+    const S = this.state;
+    const money = n => '$'+Math.round(n).toLocaleString('en-US');
+    const clock = s => { s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+    const fmtTime = ts => { const d=new Date(ts); let h=d.getHours(); const m=String(d.getMinutes()).padStart(2,'0'); const s=String(d.getSeconds()).padStart(2,'0'); const ap=h<12?'AM':'PM'; h=h%12||12; return h+':'+m+':'+s+' '+ap; };
+    const img = (hue,light) => 'background:repeating-linear-gradient(135deg, hsl('+hue+' 15% '+light+'%) 0 13px, hsl('+hue+' 15% '+(light+4)+'%) 13px 26px)';
+    const photo = u => 'background:#0c1116 url("'+u+'") center/cover no-repeat';
+
+    const allCats = Array.from(new Set(this.CATALOG.map(e=>e.cat)));
+    const liveCount = {};
+    S.lots.forEach(l=>{ if(!l.flash) liveCount[l.cat]=(liveCount[l.cat]||0)+1; });
+    const selSet = S.selCats || [];
+    const catOptions = allCats.map(name=>{
+      const on = selSet.includes(name);
+      return { name, count: liveCount[name]||0,
+        onToggle:()=>this.setState(s=>{ const cur=s.selCats||[]; const has=cur.includes(name); return { selCats: has ? cur.filter(c=>c!==name) : [...cur, name] }; }),
+        on, mark: on?'\u2713':'', boxStyle: on?'background:#11181f;color:#fff;border:1px solid #11181f':'background:#fff;border:1px solid #c4cbd2' };
+    });
+    const catBtnLabel = selSet.length===0 ? 'All Categories' : (selSet.length===1 ? selSet[0] : selSet.length+' categories');
+
+    const locStates = Array.from(new Set(Object.keys(this.CITIES)));
+    const liveLocCount = {};
+    S.lots.forEach(l=>{ if(!l.flash) liveLocCount[l.st]=(liveLocCount[l.st]||0)+1; });
+    const presentStates = locStates.filter(st=>liveLocCount[st]);
+    const selLocSet = S.selLocs || [];
+    const locOptions = presentStates.map(st=>{
+      const on = selLocSet.includes(st);
+      return { st, name: this.CITIES[st]+', '+st, count: liveLocCount[st]||0,
+        onToggle:()=>this.setState(s=>{ const cur=s.selLocs||[]; const has=cur.includes(st); return { selLocs: has ? cur.filter(c=>c!==st) : [...cur, st] }; }),
+        on, mark: on?'\u2713':'', boxStyle: on?'background:#11181f;color:#fff;border:1px solid #11181f':'background:#fff;border:1px solid #c4cbd2' };
+    });
+    const locBtnLabel = selLocSet.length===0 ? 'All Locations' : (selLocSet.length===1 ? this.CITIES[selLocSet[0]]+', '+selLocSet[0] : selLocSet.length+' locations');
+
+    const q = (S.query||'').trim().toLowerCase();
+    const matchQ = (l)=> !q || [l.mk,l.md,l.ty,l.cat,l.st,l.city,'lot '+(1000+l.id),String(1000+l.id)].some(v=>String(v||'').toLowerCase().includes(q));
+
+    let lots = [...S.lots];
+    if(selSet.length) lots = lots.filter(l=>selSet.includes(l.cat));
+    if(selLocSet.length) lots = lots.filter(l=>selLocSet.includes(l.st));
+    if(q) lots = lots.filter(matchQ);
+    if(S.watchOnly) lots = lots.filter(l=>S.watch[l.id]);
+    const endingFirst = S.dynamicSort !== false;
+
+    this._prevSecsSnap = this._prevSecs ? {...this._prevSecs} : {};
+    this._prevSecs = this._prevSecs || {};
+    const map = l => {
+      const next = this.inc(l.bid);
+      const urgent = l.secs<=30 && !l.flash;
+      const _ps = this._prevSecsSnap[l.id];
+      const _snap = (_ps!=null && l.secs > _ps + 0.5);
+      this._prevSecs[l.id] = l.secs;
+      const maxHeld = l.maxBid != null && l.bid <= l.maxBid;
+      const maxLost = l.maxBid != null && l.bid > l.maxBid;
+      const winning = (l.mine || maxHeld) && !l.flash;
+      const outbid = ((l.userBid && !l.mine) || maxLost) && !l.flash;
+      const wonFlash = l.flash==='sold' && (l.mine || maxHeld);
+      const fading = !!(l.flash && l.fl<=1.6);
+      const trans = ';transition:transform .14s,box-shadow .14s,opacity .9s ease;opacity:'+(fading?'0':'1');
+      let badgeText='', badgeStyle='', cardStyle='border:1px solid #e3e7ea'+trans;
+      if(winning){ badgeText='YOU\u2019RE WINNING'; badgeStyle='background:#1f8a4c;color:#fff'; cardStyle='border:1px solid #1f8a4c;box-shadow:0 0 0 1px #1f8a4c'+trans; }
+      else if(outbid){ badgeText='OUTBID'; badgeStyle='background:#cf3b2e;color:#fff'; cardStyle='border:1px solid #cf3b2e;box-shadow:0 0 0 1px #cf3b2e'+trans; }
+      if(S.sel===l.id) cardStyle += ';outline:2.5px solid #F96C00;outline-offset:2px';
+      const watched = !!S.watch[l.id];
+      return {
+        id:l.id, pos:'',
+        lotNo:'LOT '+(1000+l.id),
+        title:l.yr+' '+l.mk+' '+l.md, sub:l.ty, st:l.st, city:l.city, loc:l.city+', '+l.st+' USA', tags:(l.tags||[]),
+        timeLabel:clock(l.secs), timeStyle: urgent?'color:#cf3b2e':'color:#11181f', urgent,
+        bidLabel:money(l.bid), bidsLabel:l.bids+(l.bids===1?' bid':' bids'),
+        nextLabel:'Bid '+money(l.bid+next),
+        onOpen:()=>this.setState({sel:l.id, maxBid:''}),
+        onBid:(e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); this.openBidModal(l.id); },
+        onWatch:(e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); this.toggleWatch(l.id); },
+        watched, unwatched:!watched, watchLabel: watched?'♥':'♡',
+        watchStyle: watched?'color:#d9a514;font-size:1.3em':'color:#fff',
+        watchStyleList: watched?'color:#d9a514;font-size:1.3em':'color:#9aa2ab',
+        imgStyle: l.img ? photo(l.img) : img(l.hue,87), imgLabel: l.img ? '' : l.ty.toUpperCase(),
+        showBadge: winning||outbid, badgeText, badgeStyle, cardStyle,
+        closingOn: l.secs<=15 && !l.flash, closingPct: Math.max(0,Math.min(100,(l.secs/15)*100))+'%',
+        closingBarStyle: 'height:100%;background:#cf3b2e;width:'+(Math.max(0,Math.min(100,(l.secs/15)*100)))+'%;transition:'+(_snap?'none':'width 1s linear'),
+        closing30: l.secs<=30 && !l.flash,
+        closing30BarStyle: 'height:100%;background:#cf3b2e;width:'+(Math.max(0,Math.min(100,(l.secs/30)*100)))+'%;transition:'+(_snap?'none':'width 1s linear'),
+        bidAnim: l.bidFlash ? ('animation:ulbBidFlash'+(l.bidFlash%2?'A':'B')+' 1.8s ease-out') : '',
+        flashOn: !!l.flash, flashText: l.flash==='sold'?(wonFlash?'You won!':'SOLD'):'NO SALE',
+        flashStyle: l.flash==='sold'?'background:rgba(31,138,76,.92)':'background:rgba(45,52,59,.9)',
+        meterLabel: l.meter.toLocaleString('en-US')+' '+(l.unit==='mi'?'mi':'hrs'),
+        hasMax: !!l.maxBid && !l.flash, maxLabel: l.maxBid ? ('Max '+money(l.maxBid)) : '',
+        _raw:l
+      };
+    };
+    const byGroup = {};
+    lots.forEach(l=>{ (byGroup[l.group]=byGroup[l.group]||[]).push(l); });
+    const newestBottom = (this.props.blockOrder ?? 'newest-top')==='newest-bottom';
+    const blocks = Object.keys(byGroup).map(Number).sort((a,b)=> newestBottom ? a-b : b-a).map((g,i)=>{
+      let arr = byGroup[g];
+      if(endingFirst) arr = [...arr].sort((a,b)=>a.secs-b.secs);
+      return {
+        key:'g'+g,
+        blockLabel:'Block '+String(g).padStart(2,'0'),
+        openedLabel:'Opened '+fmtTime(arr[0].openedAt),
+        countLabel: arr.length+(arr.length===1?' lot':' lots'),
+        divStyle:'display:flex;align-items:center;gap:12px;margin:'+(i===0?'2px':'24px')+' 0 13px',
+        lots: arr.map(map)
+      };
+    });
+
+    const totalLive = lots.length;
+    let up = [...S.upcoming];
+    if(q) up = up.filter(matchQ);
+    if(selSet.length) up = up.filter(u=>selSet.includes(u.cat));
+    if(selLocSet.length) up = up.filter(u=>selLocSet.includes(u.st));
+    up.sort((a,b)=> a.group-b.group || a.id-b.id);
+    const upSort = S.upSort || 'time';
+    const byTime = (a,b)=> a.group-b.group || a.id-b.id;
+    if(upSort==='category') up.sort((a,b)=> a.cat.localeCompare(b.cat) || byTime(a,b));
+    else if(upSort==='favorites') up.sort((a,b)=> ((S.watch[b.id]?1:0)-(S.watch[a.id]?1:0)) || byTime(a,b));
+    else up.sort(byTime);
+    const nowMs = Date.now();
+    const upcomingRows = up.slice(0,60).map(u=>{
+      const secsUntil = Math.max(0, (60 - this.groupClock) + (u.group - this.group - 1)*60);
+      return {
+        key:'u'+u.id,
+        auctionTime: fmtTime(nowMs + secsUntil*1000),
+        itemNo:'LOT '+(1000+u.id),
+        desc:u.yr+' '+u.mk+' '+u.md, sub:u.ty,
+        loc:u.city+', '+u.st+' USA',
+        maxLabel: u.maxBid ? money(u.maxBid) : '—',
+        maxStyle: u.maxBid ? 'color:#F96C00' : 'color:#c4cad0',
+        cat:u.cat,
+        favorited: !!S.watch[u.id], favUnwatched: !S.watch[u.id], favLabel: S.watch[u.id]?'♥':'♡',
+        favStyle: S.watch[u.id]?'color:#d9a514;font-size:1.3em':'color:#c4cad0',
+        onFav:(e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); this.toggleWatch(u.id); },
+        onOpen:()=>this.setState({sel:u.id, maxBid:''}),
+        rowStyle: S.sel===u.id ? 'background:#fff1e6;box-shadow:inset 3px 0 0 #F96C00' : '',
+        openBidLabel: money(u.openBid)
+      };
+    });
+
+    let upcomingGroups;
+    if(upSort==='category'){
+      const gm={}; upcomingRows.forEach(r=>{ (gm[r.cat]=gm[r.cat]||[]).push(r); });
+      upcomingGroups = Object.keys(gm).sort((a,b)=>a.localeCompare(b)).map(c=>({ key:'gc'+c, showHeading:true, cat:c, count:gm[c].length+(gm[c].length===1?' lot':' lots'), rows:gm[c] }));
+    } else {
+      upcomingGroups = [{ key:'gall', showHeading:false, cat:'', count:'', rows:upcomingRows }];
+    }
+
+    const selSold = S.sel!=null ? (S.soldLog||[]).find(l=>l.id===S.sel) : null;
+    const selRaw = S.sel!=null ? (S.lots.find(l=>l.id===S.sel) || S.upcoming.find(l=>l.id===S.sel) || selSold) : null;
+    let sel=null;
+    if(selRaw){
+      sel = map(selRaw); sel.pos='';
+      sel.isSold = !!selSold; sel.isLive = !selSold;
+      sel.soldPriceLabel = money(selRaw.soldPrice ?? selRaw.bid);
+      { const nbd = (selRaw.soldBids ?? selRaw.bids ?? 0); sel.soldBidsLabel = nbd + (nbd===1?' bid':' bids'); }
+      sel.soldAgoLabel = selRaw.soldAt ? this.agoLabel(selRaw.soldAt) : '';
+      if(sel.isSold){ sel.showBadge=false; }
+      sel.cond=selRaw.cond; sel.vin=selRaw.vin; sel.notes=selRaw.notes||[]; sel.hasNotes=(selRaw.notes||[]).length>0; sel.detailHref='#'; sel.hasMax=!!selRaw.maxBid; sel.maxBidLabel=selRaw.maxBid?money(selRaw.maxBid):'';
+      sel.meterTitle = selRaw.unit==='mi' ? 'Mileage' : 'Operating hours';
+      sel.imgMain = selRaw.img ? photo(selRaw.img) : img(selRaw.hue,86);
+      sel.images = selRaw.img
+        ? [photo(selRaw.img), photo(selRaw.img), photo(selRaw.img), photo(selRaw.img)]
+        : [img(selRaw.hue,84), img(selRaw.hue,89), img((selRaw.hue+22)%360,87), img((selRaw.hue+340)%360,88)];
+      sel.desc = selRaw.yr+' '+selRaw.mk+' '+selRaw.md+' '+selRaw.ty.toLowerCase()+'. Starts, runs and operates as it should. '+sel.meterLabel+' on the meter. Undercarriage and major components in '+selRaw.cond.split(' ')[0].toLowerCase()+' condition. Full inspection report and additional photos available on the item detail page. Sold as-is, where-is.';
+    }
+
+    let bidModal = null;
+    if(S.bidModal!=null){
+      let l = S.lots.find(x=>x.id===S.bidModal);
+      let sold = !!(l && l.flash==='sold');
+      let upcomingLot = false;
+      if(!l){ const sl=(S.soldLog||[]).find(x=>x.id===S.bidModal); if(sl){ l=sl; sold=true; } }
+      if(!l){ const ul=(S.upcoming||[]).find(x=>x.id===S.bidModal); if(ul){ l=ul; upcomingLot=true; } }
+      if(l && (!l.flash || sold)){
+        const step = this.inc(l.bid);
+        const q1=l.bid+step, q2=l.bid+step*2, q3=l.bid+step*3;
+        const mv = S.modalMaxBid||''; const mvChecked = S.modalMaxBidChecked||'';
+        const maxHeldNow = l.maxBid != null && l.bid <= l.maxBid;
+        const maxLostNow = l.maxBid != null && l.bid > l.maxBid;
+        const winningNow = (l.mine || maxHeldNow) && !l.flash;
+        const outbidNow = ((l.userBid && !l.mine) || maxLostNow) && !l.flash;
+        const won = sold && (l.mine || maxHeldNow);
+        const qStyle = sold ? 'background:#c4cad0;color:#fff' : 'background:#F96C00;color:#fff';
+        const qHover = sold ? 'background:#c4cad0' : 'background:#cc5800';
+        const finalBid = sold ? (l.soldPrice ?? l.bid) : l.bid;
+        const finalBids = sold ? (l.soldBids ?? l.bids) : l.bids;
+        bidModal = {
+          sold,
+          lotNo:'LOT '+(1000+l.id), title:l.yr+' '+l.mk+' '+l.md,
+          currentBidLabel: money(finalBid),
+          currentBidSuffix: sold ? 'winning bid' : 'current bid',
+          bidAnim: (!sold && l.bidFlash) ? ('animation:ulbBidFlash'+(l.bidFlash%2?'A':'B')+' 1.8s ease-out') : '',
+          maxBidLabel: (l.maxBid!=null) ? ('Your max bid: '+money(l.maxBid)) : 'Or set a max bid',
+          headingStyle: sold ? 'color:#c4cad0' : 'color:#626b75',
+          showQuickBids: sold || !winningNow,
+          maxBtnLabel: (winningNow && l.maxBid!=null) ? 'Increase bid' : 'Bid',
+          maxBidPlaceholder: (winningNow && l.maxBid!=null) ? '' : 'Enter max bid',
+          inputOpacityStyle: sold ? 'opacity:.5' : '',
+          bidsLabel: finalBids+(finalBids===1?' bid':' bids'),
+          timeLabel: sold ? 'Closed' : (upcomingLot ? 'Not open yet' : clock(l.secs)), timeSuffix: (sold || upcomingLot) ? '' : ' left',
+          timeStyle: (!sold && !upcomingLot && l.secs<=30)?'color:#cf3b2e':'color:#11181f',
+          quickBids:[
+            {key:'q1', label:'Bid '+money(q1), disabled:sold, style:qStyle, hoverStyle:qHover, onClick: sold?()=>{}:()=>this.confirmQuickBid(q1)},
+            {key:'q2', label:'Bid '+money(q2), disabled:sold, style:qStyle, hoverStyle:qHover, onClick: sold?()=>{}:()=>this.confirmQuickBid(q2)},
+            {key:'q3', label:'Bid '+money(q3), disabled:sold, style:qStyle, hoverStyle:qHover, onClick: sold?()=>{}:()=>this.confirmQuickBid(q3)}
+          ],
+          maxBidValue: mv,
+          onMaxBidChange:(e)=>this.onModalMaxBidChange(e),
+          belowMin: !sold && !!(mvChecked && (''+mvChecked).trim().length>0 && +mvChecked < q1),
+          belowMinOff: sold || !(mvChecked && (''+mvChecked).trim().length>0 && +mvChecked < q1),
+          maxBidDisabled: sold || !(mv && (''+mv).trim().length>0) || (+mv < q1),
+          maxBtnStyle: (!sold && mv && (''+mv).trim().length>0 && +mv >= q1) ? 'background:#F96C00;color:#fff;cursor:pointer' : 'background:#c4cad0;color:#fff;cursor:not-allowed',
+          minBidLabel: money(q1),
+          minHintText: sold ? 'Bidding is closed for this lot.' : ('Minimum bid: '+money(q1)),
+          onSubmitMaxBid:()=>this.confirmMaxBid(),
+          onClose:()=>this.closeBidModal(),
+          placed: sold || !!S.bidModalPlaced || winningNow || outbidNow,
+          statusText: sold ? (won ? 'Congratulations, you won this item!' : 'This item has sold to another bidder') : (winningNow ? 'You\u2019re winning' : 'You\u2019ve been outbid'),
+          statusStyle: sold ? (won ? 'background:#1f8a4c' : 'background:#39424c') : (winningNow ? 'background:#1f8a4c' : 'background:#cf3b2e'),
+          markCheck: sold ? won : winningNow, markX: sold && !won, markWarning: !sold && !winningNow
+        };
+      }
+    }
+
+    let soldList = (S.soldLog || []);
+    if(q) soldList = soldList.filter(matchQ);
+    if(selSet.length) soldList = soldList.filter(l=>selSet.includes(l.cat));
+    if(selLocSet.length) soldList = soldList.filter(l=>selLocSet.includes(l.st));
+    const soldCards = soldList.map(l=>({
+      key:'s'+l.id, lotNo:'LOT '+(1000+l.id), title:l.yr+' '+l.mk+' '+l.md,
+      st:l.st, tags:(l.tags||[]),
+      imgStyle: l.img ? photo(l.img) : img(l.hue,87), imgLabel: l.img?'':l.ty.toUpperCase(),
+      soldLabel: '$'+(l.soldPrice||l.bid).toLocaleString('en-US'),
+      bidsLabel: (l.soldBids||l.bids)+' bids', agoLabel: this.agoLabel(l.soldAt),
+      onOpen:()=>this.setState({sel:l.id, maxBid:''})
+    }));
+
+    return {
+      activeMode: (S.mode||'active')==='active', soldMode: S.mode==='sold',
+      modeActiveStyle: (S.mode||'active')==='active' ? 'background:#11181f;color:#fff' : 'background:#fff;color:#39424c',
+      modeSoldStyle: S.mode==='sold' ? 'background:#11181f;color:#fff' : 'background:#fff;color:#39424c',
+      onModeActive:()=>this.setState({mode:'active'}), onModeSold:()=>this.setState({mode:'sold'}),
+      soldCards, soldCount: soldCards.length+(soldCards.length===1?' lot':' lots'),
+      hasSold: soldCards.length>0, noSold: soldCards.length===0,
+      liveLots: S.lots.length + (S.lots.length===1?' lot live':' lots live'),
+      nextGroupLabel: 'New block in '+clock(60-this.groupClock),
+      catOptions, catBtnLabel, catOpen:S.catOpen,
+      catCaret: S.catOpen?'\u25B2':'\u25BC', catClosed: !S.catOpen,
+      allCatStyle: selSet.length===0?'background:#11181f;color:#fff;border:1px solid #11181f':'background:#fff;border:1px solid #c4cbd2',
+      allCatOn: selSet.length===0, allCatMark: selSet.length===0?'\u2713':'',
+      query:S.query||'', hasQuery:!!(S.query&&S.query.trim()),
+      onSearch:(e)=>this.setState({query:e.target.value}),
+      onClearSearch:()=>this.setState({query:''}),
+      onToggleCatMenu:()=>this.setState(s=>({catOpen:!s.catOpen})),
+      onCloseCatMenu:()=>this.setState({catOpen:false}),
+      onClearCats:()=>this.setState({selCats:[]}),
+      locOptions, locBtnLabel, locOpen:S.locOpen,
+      locCaret: S.locOpen?'\u25B2':'\u25BC', locClosed: !S.locOpen,
+      allLocStyle: selLocSet.length===0?'background:#11181f;color:#fff;border:1px solid #11181f':'background:#fff;border:1px solid #c4cbd2',
+      allLocOn: selLocSet.length===0, allLocMark: selLocSet.length===0?'\u2713':'',
+      onToggleLocMenu:()=>this.setState(s=>({locOpen:!s.locOpen})),
+      onCloseLocMenu:()=>this.setState({locOpen:false}),
+      onClearLocs:()=>this.setState({selLocs:[]}),
+      watchOnly:S.watchOnly,
+      watchCount: Object.keys(S.watch).filter(k=>S.watch[k]).length,
+      onToggleWatchlist:()=>this.setState(s=>({watchOnly:!s.watchOnly})),
+      watchToggleStyle: S.watchOnly?'background:#11181f;color:#fff;border-color:#11181f':'background:#fff;color:#39424c',
+      isCard:S.view==='card', isList:S.view==='list',
+      onList:()=>this.setState({view:'list'}),
+      listBtnStyle:S.view==='list'?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      isClassic:S.variant==='classic', isCompact:S.variant==='compact', isSpotlight:S.variant==='spotlight',
+      gridMin: S.variant==='compact'?'320px':(S.variant==='spotlight'?'224px':'208px'),
+      onClassic:()=>this.setState({view:'card',variant:'classic'}), onCompact:()=>this.setState({view:'card',variant:'compact'}), onSpotlight:()=>this.setState({view:'card',variant:'spotlight'}),
+      vClassic:(S.view==='card'&&S.variant==='classic')?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      vCompact:(S.view==='card'&&S.variant==='compact')?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      vSpot:(S.view==='card'&&S.variant==='spotlight')?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      blocks, noLots:lots.length===0,
+      upcomingRows, upcomingCount: up.length+(up.length===1?' lot queued':' lots queued'), hasUpcoming: up.length>0,
+      onSortTime:()=>this.setState({upSort:'time'}), onSortCat:()=>this.setState({upSort:'category'}), onSortFav:()=>this.setState({upSort:'favorites'}),
+      upSortTime: upSort==='time'?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      upSortCat: upSort==='category'?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      upSortFav: upSort==='favorites'?'background:#11181f;color:#fff':'background:#fff;color:#626b75',
+      upcomingGroups,
+      prefsOpen: S.prefsOpen, onTogglePrefs:()=>this.setState(s=>({prefsOpen:!s.prefsOpen})), onClosePrefs:()=>this.setState({prefsOpen:false}),
+      prefRows: (()=>{
+        const sw = on => 'position:relative;width:38px;height:22px;border-radius:11px;border:none;cursor:pointer;transition:background .15s;background:'+(on?'#F96C00':'#c4cbd2');
+        const kn = on => 'position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s;transform:translateX('+(on?'16px':'0')+')';
+        const b = S.biddingOn!==false, d = S.dynamicSort!==false, snd = S.soundOn!==false;
+        return [
+          {label:'Bidding', checked:b, trackStyle:sw(b), knobStyle:kn(b), onToggle:()=>this.toggleBidding()},
+          {label:'Dynamic Sorting', checked:d, trackStyle:sw(d), knobStyle:kn(d), onToggle:()=>this.toggleDynamicSort()},
+          {label:'Sound Effects', checked:snd, trackStyle:sw(snd), knobStyle:kn(snd), onToggle:()=>this.toggleSound()}
+        ];
+      })(),
+      biddingOn: S.biddingOn!==false, bidOff: S.biddingOn===false,
+      biddingTrackStyle: 'position:relative;width:42px;height:24px;border-radius:12px;border:none;cursor:pointer;transition:background .15s;background:'+(S.biddingOn!==false?'#F96C00':'#c4cbd2'),
+      biddingKnobStyle: 'position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s;transform:translateX('+(S.biddingOn!==false?'18px':'0')+')',
+      onToggleBidding:()=>this.toggleBidding(),
+      maxBidValue: S.maxBid || '',
+      maxBidDisabled: (S.biddingOn===false) || !(S.maxBid && (''+S.maxBid).trim().length>0),
+      maxBidBtnStyle: (S.maxBid && (''+S.maxBid).trim().length>0) ? 'background:#F96C00;color:#fff;cursor:pointer' : 'background:#c4cad0;color:#fff;cursor:not-allowed',
+      onMaxBidChange: (e)=>this.setState({maxBid: e.target.value.replace(/[^0-9]/g,'')}),
+      onSubmitMaxBid: ()=>{ const v=+(''+(S.maxBid||'')).replace(/[^0-9]/g,''); if(!v) return; this.placeMaxBid(S.sel, v); this.setState({maxBid:''}); },
+      sel, onCloseDrawer:()=>this.setState({sel:null, maxBid:''}),
+      bidModal, stopClick:(e)=>{ if(e&&e.stopPropagation) e.stopPropagation(); },
+      maxInputRef: this.maxInputRef
+    };
+  }
+}
+</script>
+</body>
+</html>
